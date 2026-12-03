@@ -1,8 +1,7 @@
 import { computed, type Ref } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
 
-import type { ApiResponseGenericSingle } from '@/core/services/interfaces/apiResponseGenericSingle.interface';
-import { httpClient } from '@/core/utils/httpClient';
+import authServices from '@/core/services/auth.services';
 import type { CountryResponse } from '@/modules/catalogs/interfaces/country.response.interface';
 import type { GeographicDivisionResponse } from '@/modules/catalogs/interfaces/geographic-division/geographic-division.response.interface';
 
@@ -27,12 +26,8 @@ export function usePublicGeoCatalogs(
   const countriesQuery = useQuery<CountryResponse[]>({
     queryKey: ['public-catalogs', 'countries'],
     queryFn: async () => {
-      const res = await httpClient.get<
-        ApiResponseGenericSingle<CountryResponse[]>
-      >('/catalogs/countries/public', undefined, {
-        skipGlobalAlert,
-      });
-      return res.data.data || [];
+      const res = await authServices.getPublicCountries({ skipGlobalAlert });
+      return res.data || [];
     },
     staleTime: THIRTY_MINUTES_MS,
     retry: false,
@@ -47,19 +42,14 @@ export function usePublicGeoCatalogs(
     ],
     queryFn: async () => {
       if (!selectedCountryId?.value) return [];
-      const res = await httpClient.get<
-        ApiResponseGenericSingle<GeographicDivisionResponse[]>
-      >(
-        '/catalogs/geographic-divisions/public',
+      const res = await authServices.getPublicGeographicDivisions(
         {
           id_country: selectedCountryId.value,
           level: divisionLevel,
         },
-        {
-          skipGlobalAlert,
-        },
+        { skipGlobalAlert },
       );
-      return res.data.data || [];
+      return res.data || [];
     },
     enabled: computed(() => Boolean(selectedCountryId?.value)),
     staleTime: THIRTY_MINUTES_MS,

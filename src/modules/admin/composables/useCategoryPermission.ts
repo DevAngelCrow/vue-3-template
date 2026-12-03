@@ -8,15 +8,15 @@ import {
   useQueryClient,
 } from '@tanstack/vue-query';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { useAlertStore } from '@/core/store';
 import { debounce } from '@/core/utils/debounceFunction';
 import { sanitizedValueInput } from '@/core/utils/inputTextValidations';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
 import adminServices from '../services/admin.services';
-import { CategoryPermissionsResponse } from '../interfaces/category-permissions/category-permissions-response.interface';
-import { CategoryPermissionForm } from '../interfaces/category-permissions/category-permission-form.interface';
+import type { CategoryPermissionsResponse } from '../interfaces/category-permissions/category-permissions-response.interface';
+import type { CategoryPermissionForm } from '../interfaces/category-permissions/category-permission-form.interface';
 
 export type FilterCategoryPermissionType = {
   filter_name?: string;
@@ -50,10 +50,10 @@ export function useCategoryPermission() {
         .max(255, 'El nombre debe tener como máximo 255 caracteres'),
       description: yup
         .string()
+        .required('La descripción de la categoría es requerida')
         .min(5, 'La descripción debe tener al menos 5 caracteres')
-        .max(255, 'La descripción debe tener como máximo 255 caracteres')
-        .nullable(),
-      active: yup.boolean(),
+        .max(255, 'La descripción debe tener como máximo 255 caracteres'),
+      active: yup.boolean().default(true),
     }),
   });
 

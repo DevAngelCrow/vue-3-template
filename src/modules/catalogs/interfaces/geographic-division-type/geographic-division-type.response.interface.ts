@@ -1,5 +1,5 @@
-import { CountryResponse } from '../country.response.interface';
-import { GeographicDivisionTypeStatus } from './geographic-division-type.status.interface';
+import type { CountryResponse } from '../country.response.interface';
+import type { GeographicDivisionTypeStatus } from './geographic-division-type.status.interface';
 
 export interface GeographicDivisionTypeResponse {
   id: string;

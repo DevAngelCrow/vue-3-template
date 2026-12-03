@@ -100,14 +100,14 @@
 
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue';
-import { AutoCompleteCompleteEvent } from 'primevue';
+import type { AutoCompleteCompleteEvent } from 'primevue';
 
 import AppModal from '@/core/components/AppModal.vue';
 import { useLoaderStore } from '@/core/store';
 import AppColorPicker from '@/core/components/AppColorPicker.vue';
 
-import { useGlobalStatus } from '../../composables/useGlobalStatus';
-import { GlobalStatusForm } from '../../interfaces/global-status/global-status.form.interface';
+import type { useGlobalStatus } from '../../composables/useGlobalStatus';
+import type { GlobalStatusForm } from '../../interfaces/global-status/global-status.form.interface';
 
 type GlobalStateType = ReturnType<typeof useGlobalStatus>;
 
@@ -154,11 +154,12 @@ const onSubMit = handleSubmit(async values => {
     startLoading();
     const form: GlobalStatusForm = {
       name: values?.name,
-      description: values?.description,
+      description: values?.description ?? '',
       code: values?.code,
-      state_color: values?.state_color,
-      text_color: values?.text_color,
-      id_category_status: values?.category_status?.id,
+      state_color: values?.state_color ?? '',
+      text_color: values?.text_color ?? '',
+      id_category_status: values?.category_status?.id ?? '',
+      active: values?.active ?? true,
     };
     let success = false;
     switch (props.modalState.mode) {
@@ -167,7 +168,7 @@ const onSubMit = handleSubmit(async values => {
         break;
       case 'edit':
         form.id = values.id;
-        form.active = values.active;
+        form.active = values.active ?? true;
         success = (await editGlobalStatus(form)) ? true : false;
         break;
       case 'delete':

@@ -59,13 +59,13 @@
 </template>
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue';
-import { AutoCompleteCompleteEvent } from 'primevue';
+import type { AutoCompleteCompleteEvent } from 'primevue';
 
 import AppModal from '@/core/components/AppModal.vue';
 import { useLoaderStore } from '@/core/store';
 
-import { usePermission } from '../../composables/usePermissions';
-import { PermissionForm } from '../../interfaces/permissions/permission.form.interface';
+import type { usePermission } from '../../composables/usePermissions';
+import type { PermissionForm } from '../../interfaces/permissions/permission.form.interface';
 
 type PermissionType = ReturnType<typeof usePermission>;
 
@@ -106,8 +106,9 @@ const onSubMit = handleSubmit(async values => {
     startLoading();
     const form: PermissionForm = {
       name: values?.name,
-      description: values?.description,
+      description: values?.description ?? '',
       id_category_permissions: values?.category?.id,
+      active: values?.active ?? true,
     };
     let success = false;
     switch (props.modalState.mode) {
@@ -116,7 +117,7 @@ const onSubMit = handleSubmit(async values => {
         break;
       case 'edit':
         form.id = values.id;
-        form.active = values.active;
+        form.active = values.active ?? true;
         success = (await editPermission(form)) ? true : false;
         break;
       case 'delete':

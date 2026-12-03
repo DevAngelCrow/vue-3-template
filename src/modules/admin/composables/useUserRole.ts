@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/vue-query';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { loadSessionMenu } from '@/core/services/session.services';
 import { useAlertStore } from '@/core/store';
 import { useAuthStore } from '@/core/store/useAuthStore';
@@ -14,14 +14,14 @@ import { debounce } from '@/core/utils/debounceFunction';
 import { sanitizedValueInput } from '@/core/utils/inputTextValidations';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
-import { UsersResponse } from '../interfaces/user-role/users.response.interface';
-import { UserRoleByIdRoleItem } from '../interfaces/user-role/user-role-by-id.response.interface';
-import { UserRoleUpdateForm } from '../interfaces/user-role/user-role-update.form.interface';
-import { RoleResponse } from '../interfaces/role/role.response.interface';
+import type { UsersResponse } from '../interfaces/user-role/users.response.interface';
+import type { UserRoleByIdRoleItem } from '../interfaces/user-role/user-role-by-id.response.interface';
+import type { UserRoleUpdateForm } from '../interfaces/user-role/user-role-update.form.interface';
+import type { RoleResponse } from '../interfaces/role/role.response.interface';
 import adminServices from '../services/admin.services';
 
 export type FilterUserRoleType = {
-  filter_name?: string | null;
+  name?: string | null;
   id_status?: string | null;
 };
 
@@ -114,7 +114,7 @@ export function useUserRole() {
   ]);
 
   const filter = reactive<FilterUserRoleType>({
-    filter_name: undefined,
+    name: undefined,
     id_status: undefined,
   });
 
@@ -152,7 +152,7 @@ export function useUserRole() {
       usersKeys.list({
         page: pagination.page,
         per_page: pagination.per_page,
-        filter_name: applied_filter_name.value || undefined,
+        name: applied_filter_name.value || undefined,
         id_status: filter.id_status || undefined,
       }),
     ),
@@ -160,8 +160,8 @@ export function useUserRole() {
       const params = {
         page: pagination.page,
         per_page: pagination.per_page,
-        filter_name: applied_filter_name.value,
-        id_status: filter.id_status,
+        name: applied_filter_name.value || undefined,
+        id_status: filter.id_status || undefined,
       };
       const response = await adminServices.getUsers(params);
       if (response.statusCode === 200) {

@@ -77,7 +77,7 @@ import { computed, inject } from 'vue';
 
 import AppModal from '@/core/components/AppModal.vue';
 
-import { useProviderStorage } from '../../composables/useProviderStorage';
+import type { useProviderStorage } from '../../composables/useProviderStorage';
 import type { ProviderStorageForm } from '../../interfaces/storage/provider-storage.interface';
 
 type ProviderStorageType = ReturnType<typeof useProviderStorage>;

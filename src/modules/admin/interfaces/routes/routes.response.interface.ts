@@ -4,18 +4,18 @@ export interface RoutesResponse {
   description: string;
   active: boolean;
   show: boolean;
-  id_parent: number;
+  id_parent?: string | null;
   icon: string;
   uri: string;
   order: number;
   title: string;
-  parent: [] | null;
+  parent: RoutesResponse | null;
   permissions: {
     id: string;
     name: string;
     description: string;
     active: boolean;
-    category: number;
+    category?: string;
   }[];
   required_auth: boolean;
 }

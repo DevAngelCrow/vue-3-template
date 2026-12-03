@@ -98,7 +98,7 @@ import { Button } from 'primevue';
 import { computed, provide, reactive } from 'vue';
 
 import { useUserRole } from '../composables/useUserRole';
-import { UsersResponse } from '../interfaces/user-role/users.response.interface';
+import type { UsersResponse } from '../interfaces/user-role/users.response.interface';
 import UserRoleFormModal from '../components/user-role/UserRoleFormModal.vue';
 
 const userRoleInstance = useUserRole();

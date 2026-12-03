@@ -58,9 +58,9 @@
 </template>
 <script setup lang="ts">
 import { inject, onMounted, ref } from 'vue';
-import { AutoCompleteCompleteEvent } from 'primevue';
+import type { AutoCompleteCompleteEvent } from 'primevue';
 
-import { useRole } from '../../composables/useRole';
+import type { useRole } from '../../composables/useRole';
 
 type RoleType = ReturnType<typeof useRole>;
 const props = defineProps<{

@@ -1,5 +1,7 @@
 import type { AxiosRequestConfig, AxiosResponseHeaders } from 'axios';
 
+export type { ApiCursorResponseGeneric } from '../services/interfaces/apiCursorResponseGeneric.interface';
+
 export interface HttpClientRequestConfig extends AxiosRequestConfig {
   /** Si es true, omite la alerta global en respuestas HTTP de error (excepto 401/403). */
   skipGlobalAlert?: boolean;
@@ -19,10 +21,14 @@ export interface SuccessResponse<T> {
 }
 
 export interface ErrorResponse {
-  message: string;
+  message: string | string[];
   statusCode?: number;
   errors?: unknown;
   code?: string;
   errorCode?: string;
   error?: string;
+  retry_after?: string;
+  requestId?: string;
+  timestamp?: string;
+  path?: string;
 }

@@ -11,6 +11,6 @@ export interface RouteForm {
   title: string;
   active?: boolean;
   permissions_id: string[];
-  id_parent?: string;
+  id_parent?: string | null;
   required_auth: boolean;
 }

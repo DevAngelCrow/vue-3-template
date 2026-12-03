@@ -27,7 +27,7 @@
 <script setup lang="ts">
 import AppModal from '@/core/components/AppModal.vue';
 
-import { GenderResponse } from '../../interfaces/gender/gender.response.interface';
+import type { GenderResponse } from '../../interfaces/gender/gender.response.interface';
 
 const props = defineProps<{
   modalState: {

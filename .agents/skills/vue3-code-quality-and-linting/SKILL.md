@@ -1,11 +1,11 @@
 ---
 name: vue3-code-quality-and-linting
-description: Reglas y directivas para mantener código limpio, libre de advertencias y errores de ESLint (import/order, no-unused-vars) y TypeScript en vue-3-template / vue-3-template. Usar al crear o modificar componentes, vistas, interfaces, composables o servicios.
+description: Reglas y directivas para mantener código limpio, libre de advertencias y errores de ESLint (import/order, consistent-type-imports, no-explicit-any, no-unused-vars) y TypeScript en vue-3-template. Usar al crear o modificar componentes, vistas, interfaces, composables, servicios o tests.
 ---
 
 # Calidad de Código y Linting: Vue 3 + TypeScript
 
-Esta habilidad define los estándares y directrices obligatorios para prevenir errores de linting, advertencias de ordenamiento de imports y conflictos de tipado en `vue-3-template` (`vue-3-template`).
+Esta habilidad define los estándares y directrices obligatorios para prevenir errores de linting, advertencias de ordenamiento de imports y conflictos de tipado en `vue-3-template`.
 
 ---
 
@@ -98,21 +98,28 @@ Antes de dar por concluida cualquier tarea o realizar un commit en el frontend:
 # 1. Corregir automáticamente problemas de orden de imports y estilo
 npm run lint:fix
 
-# 2. Formatear el código con Prettier
+# 2. Formatear el código con Prettier (o `npm run format:check` para solo verificar)
 npm run format
 
 # 3. Comprobar que TypeScript no tiene errores de tipos
 npm run check:types
 
-# 4. Comprobación final integral
+# 4. Gate integral: ESLint (src y tests) + vue-tsc + Vitest (unit y contratos)
 npm run check
+
+# 5. Pruebas E2E en Chromium (Playwright) cuando se toquen flujos de usuario o servicios
+npm run test:e2e
+
+# Atajo completo (check + test:e2e)
+npm run check:full
 ```
 
 ---
 
-## 4. Cero Tolerancia a `any`
+## 4. Cero Tolerancia a `any` e `import type`
 
-Siguiendo la política central de `AGENTS.md`:
+Siguiendo la política central de `AGENTS.md` (secciones 7 y 11) y `.gemini/rules/testing-and-contracts.md`:
 
-- Queda terminantemente prohibido el uso de `any`, `as any` o atajos laxos en `.ts` y `.vue`.
-- Todo payload, filtro y respuesta HTTP debe estar rigurosamente tipado en su correspondiente archivo de interfaces (`src/modules/<modulo>/interfaces/`).
+- ESLint aplica `@typescript-eslint/no-explicit-any: 'error'` y `@typescript-eslint/consistent-type-imports` en `src/` y `tests/`.
+- Queda terminantemente prohibido el uso de `any`, `as any` o atajos laxos en `.ts`, `.vue` y `tests/**`.
+- Usar siempre `import type` para importar interfaces o tipos y tipar cada payload, filtro y respuesta HTTP en `src/modules/<modulo>/interfaces/`.

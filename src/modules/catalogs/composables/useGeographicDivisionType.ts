@@ -8,15 +8,15 @@ import {
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { useAlertStore } from '@/core/store';
 import { debounce } from '@/core/utils/debounceFunction';
 import { sanitizedValueInput } from '@/core/utils/inputTextValidations';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
-import { CountryResponse } from '../interfaces/country.response.interface';
-import { GeographicDivisionTypeResponse } from '../interfaces/geographic-division-type/geographic-division-type.response.interface';
-import { GeographicDivisionTypeForm } from '../interfaces/geographic-division-type/geographic-division-type.form.interface';
+import type { CountryResponse } from '../interfaces/country.response.interface';
+import type { GeographicDivisionTypeResponse } from '../interfaces/geographic-division-type/geographic-division-type.response.interface';
+import type { GeographicDivisionTypeForm } from '../interfaces/geographic-division-type/geographic-division-type.form.interface';
 import catalogServices from '../Services/catalog.services';
 import { countriesKeys } from './useCountries';
 

@@ -1,4 +1,4 @@
-import { paginateParams } from '@/core/services/interfaces/params.paginate.interface';
+import type { paginateParams } from '@/core/services/interfaces/params.paginate.interface';
 
 export interface ProviderStorageResponse {
   id?: string;

@@ -144,7 +144,7 @@ import { computed, provide, reactive, ref } from 'vue';
 import { Button } from 'primevue';
 
 import { useGlobalStatus } from '../../composables/useGlobalStatus';
-import { GlobalStatusResponse } from '../../interfaces/global-status/global-status.response.interface';
+import type { GlobalStatusResponse } from '../../interfaces/global-status/global-status.response.interface';
 import GlobalStatusFormModal from '../components/GlobalStatusFormModal.vue';
 
 const globalStatusInstance = useGlobalStatus();

@@ -166,9 +166,9 @@ import AppInputNumber from '@/core/components/AppInputNumber.vue';
 import AppCheckBox from '@/core/components/AppCheckBox.vue';
 import { useLoaderStore } from '@/core/store';
 
-import {
-  type DocumentPrefixModalState,
+import type {
   useDocumentPrefix,
+  DocumentPrefixModalState,
 } from '../../composables/useDocumentPrefix';
 
 type DocumentPrefixType = ReturnType<typeof useDocumentPrefix>;

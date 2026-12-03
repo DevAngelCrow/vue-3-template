@@ -13,20 +13,18 @@ import { loadSessionMenu } from '@/core/services/session.services';
 import { useAlertStore } from '@/core/store';
 import { debounce } from '@/core/utils/debounceFunction';
 import { sanitizedValueInput } from '@/core/utils/inputTextValidations';
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
-import { RouteForm } from '../interfaces/routes/route-form.interface';
-import { RouteParentAutocomplete } from '../interfaces/routes/route-parent-autocomplete-obj.interface';
-import { RoutesResponse } from '../interfaces/routes/routes.response.interface';
-import { CategoryPermissionsResponse } from '../interfaces/role/role.category-permisions.response.interface';
+import type { RouteForm } from '../interfaces/routes/route-form.interface';
+import type { RouteParentAutocomplete } from '../interfaces/routes/route-parent-autocomplete-obj.interface';
+import type { RoutesResponse } from '../interfaces/routes/routes.response.interface';
+import type { CategoryPermissionsResponse } from '../interfaces/role/role.category-permisions.response.interface';
 
 export type FilterRouteType = {
   filter_name?: string;
   active?: boolean;
-  show?: boolean;
   id_parent?: string;
-  required_auth?: boolean;
 };
 
 export const routeKeys = createQueryKeys<
@@ -91,6 +89,7 @@ export function useAdmin() {
         ),
       description: yup
         .string()
+        .required('La descripción de la ruta es requerida')
         .max(255, 'La descripción no puede tener más de 255 caracteres'),
       order: yup
         .number()
@@ -98,18 +97,19 @@ export function useAdmin() {
         .required('El campo es requerido'),
       icon: yup
         .string()
-        .min(2)
-        .max(150, 'El icono no puede tener más de 255 caracteres'),
-      child_route: yup.boolean(),
-      show: yup.boolean(),
-      active: yup.boolean(),
+        .required('El icono es requerido')
+        .min(2, 'El icono debe tener al menos 2 caracteres')
+        .max(150, 'El icono no puede tener más de 150 caracteres'),
+      child_route: yup.boolean().default(false),
+      show: yup.boolean().default(false),
+      active: yup.boolean().default(true),
       parent: yup.mixed<RouteParentAutocomplete>().when('child_route', {
         is: true,
         then: schema => schema.required('El campo de ruta padre es requerido'),
         otherwise: schema => schema.nullable().notRequired(),
       }),
       permissions_ids: yup.array(),
-      required_auth: yup.boolean(),
+      required_auth: yup.boolean().default(false),
     }),
   });
 
@@ -227,17 +227,13 @@ export function useAdmin() {
   const filter = reactive<FilterRouteType>({
     filter_name: undefined,
     active: undefined,
-    show: undefined,
     id_parent: undefined,
-    required_auth: undefined,
   });
 
   const appliedFilter = reactive<FilterRouteType>({
     filter_name: undefined,
     active: undefined,
-    show: undefined,
     id_parent: undefined,
-    required_auth: undefined,
   });
 
   const filter_permission = ref<{
@@ -273,9 +269,7 @@ export function useAdmin() {
         per_page: pagination.per_page,
         filter_name: appliedFilter.filter_name || undefined,
         active: appliedFilter.active,
-        show: appliedFilter.show,
         id_parent: appliedFilter.id_parent || undefined,
-        required_auth: appliedFilter.required_auth,
       }),
     ),
     queryFn: async () => {
@@ -284,9 +278,7 @@ export function useAdmin() {
         per_page: pagination.per_page,
         name: appliedFilter.filter_name || undefined,
         active: appliedFilter.active,
-        show: appliedFilter.show,
-        id_parent: appliedFilter.id_parent,
-        required_auth: appliedFilter.required_auth,
+        id_parent: appliedFilter.id_parent || undefined,
       };
       const response = await adminServices.getAllRoutes(params);
       if (response.statusCode === 200) {
@@ -311,13 +303,16 @@ export function useAdmin() {
     () => routesQueryResult.value?.data ?? [],
   );
 
-  // Query de rutas padre (sin paginar) para selección en formularios y filtros
+  // Query de rutas padre (paginación amplia) para selección en formularios y filtros
   const { data: parentRoutesData, refetch: refetchParentRoutes } = useQuery({
     queryKey: computed(() => parentRoutesKeys.all),
     queryFn: async () => {
-      const response = await adminServices.getAllRoutesWithOutPaginate();
-      if (response.statusCode === 200 && response.data) {
-        return response.data
+      const response = await adminServices.getAllRoutesWithOutPaginate({
+        page: 1,
+        per_page: 100,
+      });
+      if (response.statusCode === 200 && response.data?.data) {
+        return response.data.data
           .filter(item => item.parent === null || item.parent === undefined)
           .map(item => ({
             title: item.title,
@@ -556,24 +551,18 @@ export function useAdmin() {
   const cleanSearch = () => {
     if (
       (!filter.filter_name || filter.filter_name === '') &&
-      !filter.active &&
-      !filter.show &&
-      !filter.id_parent &&
-      !filter.required_auth
+      filter.active === undefined &&
+      !filter.id_parent
     ) {
       return;
     }
     filter.filter_name = undefined;
     filter.active = undefined;
-    filter.show = undefined;
     filter.id_parent = undefined;
-    filter.required_auth = undefined;
     pagination.page = 1;
     appliedFilter.filter_name = undefined;
     appliedFilter.active = undefined;
-    appliedFilter.show = undefined;
     appliedFilter.id_parent = undefined;
-    appliedFilter.required_auth = undefined;
   };
 
   const setRouteItem = (value: RoutesResponse) => {
@@ -606,9 +595,7 @@ export function useAdmin() {
     appliedFilter.filter_name =
       (target?.filter_name ?? filter.filter_name) || undefined;
     appliedFilter.active = target?.active ?? filter.active;
-    appliedFilter.show = target?.show ?? filter.show;
     appliedFilter.id_parent = target?.id_parent ?? filter.id_parent;
-    appliedFilter.required_auth = target?.required_auth ?? filter.required_auth;
   };
 
   const debouncedFindRoute = debounce(() => {

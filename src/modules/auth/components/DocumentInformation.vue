@@ -34,7 +34,7 @@
 <script setup lang="ts">
 import { inject, onMounted } from 'vue';
 
-import { useAuth } from '../composables/useAuth';
+import type { useAuth } from '../composables/useAuth';
 
 type useAuthType = ReturnType<typeof useAuth>;
 const useAuthInstance = inject<useAuthType>('useAuthInstance')!;

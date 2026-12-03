@@ -127,8 +127,8 @@ import { useLoaderStore } from '@/core/store';
 import { useAdmin } from '../composables/useAdmin';
 import RoutePermissionDataTable from '../components/routes/RoutePermissionDataTable.vue';
 import RouteFormComponent from '../components/routes/RouteForm.vue';
-import { RouteForm } from '../interfaces/routes/route-form.interface';
-import { RoutesResponse } from '../interfaces/routes/routes.response.interface';
+import type { RouteForm } from '../interfaces/routes/route-form.interface';
+import type { RoutesResponse } from '../interfaces/routes/routes.response.interface';
 
 const adminInstance = useAdmin();
 provide('useAdmin', adminInstance);
@@ -168,7 +168,11 @@ const showSaveConfirmModal = ref(false);
 const formModalState = computed(() => ({
   show: true,
   mode: (actionMode.mode ?? 'add') as
-    'add' | 'view' | 'edit' | 'delete' | 'closed',
+    | 'add'
+    | 'view'
+    | 'edit'
+    | 'delete'
+    | 'closed',
   title: actionMode.title,
   description: '',
   isReadonly: actionMode.isReadonly,
@@ -181,8 +185,8 @@ const confirmSave = handleSubmit(async values => {
     startLoading();
     const form: RouteForm = {
       name: values.name,
-      description: values.description,
-      icon: values.icon,
+      description: values.description ?? '',
+      icon: values.icon ?? '',
       order: values.order,
       show: values.show ? true : false,
       uri: values.uri,
@@ -191,6 +195,7 @@ const confirmSave = handleSubmit(async values => {
       permissions_id: [...selectedPermissionsIds.value],
       required_auth: values.required_auth ?? false,
       child_route: values.child_route ?? false,
+      active: values.active ?? true,
     };
     switch (actionMode.mode) {
       case 'add':
@@ -233,7 +238,7 @@ const goBack = async () => {
     console.error('No se pudo obtener la ruta');
     return;
   }
-  const data = {
+  const data: RoutesResponse = {
     id: routeData.data.id,
     name: routeData.data.name,
     title: routeData.data.title,
@@ -245,9 +250,9 @@ const goBack = async () => {
     show: routeData.data.show,
     active: routeData.data.active,
     permissions: routeData.data.permissions,
-    required_auth: (routeData.data as any).required_auth ?? false,
+    required_auth: routeData.data.required_auth ?? false,
   };
-  setRouteItem(data as RoutesResponse);
+  setRouteItem(data);
 };
 
 watch(
@@ -281,7 +286,7 @@ onMounted(async () => {
         return;
       }
       // console.log('Route data:', routeData.data);
-      const data = {
+      const data: RoutesResponse = {
         id: routeData.data.id,
         name: routeData.data.name,
         title: routeData.data.title,
@@ -293,9 +298,9 @@ onMounted(async () => {
         show: routeData.data.show,
         active: routeData.data.active,
         permissions: routeData.data.permissions,
-        required_auth: (routeData.data as any).required_auth ?? false,
+        required_auth: routeData.data.required_auth ?? false,
       };
-      setRouteItem(data as RoutesResponse);
+      setRouteItem(data);
       return;
     }
     actionMode.mode = 'add';

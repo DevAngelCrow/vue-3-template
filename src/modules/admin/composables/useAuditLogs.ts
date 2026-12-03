@@ -1,17 +1,17 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { keepPreviousData, useQuery } from '@tanstack/vue-query';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { CreateDateFromFormat, FormatDate } from '@/core/utils/dates';
 import { debounce } from '@/core/utils/debounceFunction';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
-import {
-  AUDIT_ACTIONS,
+import type {
   AuditAction,
   AuditLogResponse,
   AuditLogsQueryParams,
 } from '../interfaces/audit/audit-log.interface';
+import { AUDIT_ACTIONS } from '../interfaces/audit/audit-log.interface';
 import adminServices from '../services/admin.services';
 
 export type FilterAuditLogsType = {

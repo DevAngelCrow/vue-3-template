@@ -125,7 +125,7 @@ import { useRouter } from 'vue-router';
 import AppChipStatus from '@/core/components/AppChipStatus.vue';
 
 import { useAdmin } from '../composables/useAdmin';
-import { RoutesResponse } from '../interfaces/routes/routes.response.interface';
+import type { RoutesResponse } from '../interfaces/routes/routes.response.interface';
 import RouteFormModal from '../components/routes/RouteFormModal.vue';
 
 const adminInstance = useAdmin();

@@ -124,7 +124,7 @@ import { computed, provide, reactive, ref } from 'vue';
 import { Button } from 'primevue';
 
 import { useCategoryStatus } from '../../composables/useCategoryStatus';
-import { CategoryStatusResponse } from '../../interfaces/category-status/category-status.response.interface';
+import type { CategoryStatusResponse } from '../../interfaces/category-status/category-status.response.interface';
 import CategoryStatusFormModal from '../components/CategoryStatusFormModal.vue';
 
 const categoryStatusInstance = useCategoryStatus();

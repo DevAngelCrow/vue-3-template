@@ -59,6 +59,29 @@ En `vue-3-template/src/modules/<modulo>/composables/use[Entidad].ts`:
 - Inicializar `createQueryKeys('slug-entidad')`.
 - Enlazar la mutación `onSuccess` con la invalidación de la query key `[entidad]Keys.all`.
 
+### Paso 5 (OBLIGATORIO): Registrar y Probar el Contrato
+
+1. Registrar cada endpoint nuevo o modificado en `tests/contracts/backend-contract.registry.ts` (path, verbo, query params whitelisted, campos requeridos/prohibidos del body, sobre de respuesta).
+2. Crear o actualizar el test en `tests/contracts/*.contract.spec.ts` ejecutando la función del servicio contra el registro, incluyendo casos de rechazo ante parámetros o campos no permitidos.
+3. Si el endpoint pertenece a un flujo crítico (auth, RBAC, CRUD principal, perfil/sesiones), cubrirlo también en `tests/e2e/` usando `helpers/contract-mock.ts` y `fixtures/auth.fixture.ts`.
+4. Plantillas detalladas en `.agents/skills/vue3-testing-and-playwright/SKILL.md`.
+
+---
+
+## 2.1 Reglas del Contrato del Backend (Obligatorias)
+
+| Regla en `hexagonal_template_nestjs` | Implicación en `vue-3-template` |
+| :--- | :--- |
+| `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true })` | Query params y body deben contener **solo** campos declarados en el DTO; un campo extra provoca `400 Bad Request`. Mapear filtros UI (`filter_name` → `name`) en el servicio/composable. |
+| `Update*Dto` puede omitir campos de `Create*Dto` (ej. `code` en `document-prefixes`) | Destructurar y excluir los campos omitidos antes de enviar el `PUT`/`PATCH`. |
+| `@IsNotEmpty()`, `@IsString()`, `@IsBoolean()`, `@MaxLength(n)` | Alinear el esquema Yup y los valores iniciales; nunca enviar `null`/`undefined` donde el DTO exige string/boolean. |
+| Prefijos `RouterModule` solo en `catalogs/`, `storage/`, `audit/` | IAM (`identity/`, `security/`, `auth/`, `profile/`) no tiene prefijo adicional. Paths sin slash inicial ni final (`'security/routes'`). |
+| `SuccessResponseDto<T>` | `{ statusCode, data: T, message, timestamp? }` (mutaciones: `ApiPostResponse<T>`; logout: `ApiPostResponse<null>`). |
+| `HttpPaginatedResponseDto<T>` | `data: { data: T[], total_items, total_page, current_page, per_page }` (`ApiResponseGeneric<T>`, `per_page` máx. `100`). Siempre paginados: `GET security/routes`, `GET catalogs/global-statuses`. |
+| `HttpCursorPaginatedResponseDto<T>` | `data: { data: T[], next_cursor: string \| null }` (`ApiCursorResponseGeneric<T>`, ej. `catalogs/geographic-divisions/cursor`). |
+| Arreglos planos en `SuccessResponseDto.data` | Solo `catalogs/document-prefixes`, `catalogs/countries/public` y `catalogs/geographic-divisions/public`. |
+| `HttpExceptionFilter` | `ErrorResponse.message: string \| string[]`. |
+
 ---
 
 ## 3. Validación
@@ -70,8 +93,8 @@ Ejecutar en ambos proyectos:
 npm run check
 
 # En vue-3-template
-npm run check:types
-npm run lint
+npm run check        # eslint src tests && vue-tsc -b --noEmit && vitest run (unit + contratos)
+npm run test:e2e     # Playwright E2E (o npm run check:full para ambos)
 ```
 
-Garantizar que no existan discrepancias entre los modelos salientes del backend y los entrantes del frontend.
+Un cambio de servicio sin cobertura en `tests/contracts/` se considera incompleto. Garantizar que no existan discrepancias entre los modelos salientes del backend y los entrantes del frontend.

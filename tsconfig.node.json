@@ -25,6 +25,11 @@
     "declaration": true,
     "outDir": "./dist-node"
   },
-  "include": ["vite.config.ts", "vite-env.d.ts"],
+  "include": [
+    "vite.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "vite-env.d.ts"
+  ],
   "exclude": ["node_modules"]
 }

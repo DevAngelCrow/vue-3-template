@@ -119,7 +119,7 @@ import { Button } from 'primevue';
 
 import { useDocumentType } from '../../composables/useDocumentType';
 import DocumentTypeFormModal from '../components/DocumentTypeFormModal.vue';
-import { DocumentTypeResponse } from '../../interfaces/document-type/document-type.response.interface';
+import type { DocumentTypeResponse } from '../../interfaces/document-type/document-type.response.interface';
 
 const documentTypeInstance = useDocumentType();
 provide('useDocumentType', documentTypeInstance);

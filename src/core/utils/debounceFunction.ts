@@ -1,14 +1,14 @@
-type DebouncedFunction<T extends (..._args: any[]) => any> = (
-  ..._args: Parameters<T>
+export type DebouncedFunction<TArgs extends unknown[]> = (
+  ..._args: TArgs
 ) => void;
 
-export const debounce = <T extends (..._args: any[]) => any>(
-  fn: T,
+export const debounce = <TArgs extends unknown[], TReturn = void>(
+  fn: (..._args: TArgs) => TReturn,
   delay: number = 700,
-): DebouncedFunction<T> => {
+): DebouncedFunction<TArgs> => {
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
-  return (...args: Parameters<T>): void => {
+  return (...args: TArgs): void => {
     if (timeoutId !== null) {
       clearTimeout(timeoutId);
     }

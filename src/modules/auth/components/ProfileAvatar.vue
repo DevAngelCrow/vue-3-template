@@ -33,7 +33,7 @@ import { computed, inject, ref, watch } from 'vue';
 
 import { useAuthStore } from '@/core/store/useAuthStore';
 
-import { useAuth } from '../composables/useAuth';
+import type { useAuth } from '../composables/useAuth';
 
 type UseAuthType = ReturnType<typeof useAuth>;
 const useAuthInstance = inject<UseAuthType>('useAuthInstance')!;

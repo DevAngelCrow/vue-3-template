@@ -18,6 +18,9 @@ import { refreshAccessToken } from './tokenRefresh';
 
 type RetriableRequestConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
+const normalizeErrorMessage = (message: string | string[]): string =>
+  Array.isArray(message) ? message.join(', ') : message;
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
@@ -65,7 +68,8 @@ const isNonSession401Endpoint = (url?: string) =>
   !!url && NON_SESSION_401_ENDPOINTS.some(endpoint => url.includes(endpoint));
 
 const isIdempotencyExcludedEndpoint = (url?: string) =>
-  !!url && IDEMPOTENCY_EXCLUDED_ENDPOINTS.some(endpoint => url.includes(endpoint));
+  !!url &&
+  IDEMPOTENCY_EXCLUDED_ENDPOINTS.some(endpoint => url.includes(endpoint));
 
 const getIdempotencyOption = (
   config: InternalAxiosRequestConfig,
@@ -168,12 +172,18 @@ const setupHttpClient = (api: AxiosInstance) => {
           code: responseData.code,
           errorCode: responseData.errorCode,
           error: responseData.error,
+          retry_after: responseData.retry_after,
+          requestId: responseData.requestId,
+          timestamp: responseData.timestamp,
+          path: responseData.path,
         };
+        const formattedMessage = normalizeErrorMessage(errorData.message);
         console.error('Error de respuesta:', errorData);
 
         if (error.response.status === 401) {
           const originalRequest = error.config as
-            RetriableRequestConfig | undefined;
+            | RetriableRequestConfig
+            | undefined;
 
           // Credenciales inválidas en login o validación de contraseña actual: no cerrar sesión
           if (isNonSession401Endpoint(originalRequest?.url)) {
@@ -188,7 +198,7 @@ const setupHttpClient = (api: AxiosInstance) => {
               alert.showAlert({
                 type: 'error',
                 title: `${errorData.statusCode} ${error.response.statusText}`,
-                content: errorData.message,
+                content: formattedMessage,
               });
             }
             return Promise.reject(errorData);
@@ -222,7 +232,7 @@ const setupHttpClient = (api: AxiosInstance) => {
             type: 'error',
             title: '403 Acceso Denegado',
             content:
-              errorData.message ||
+              formattedMessage ||
               'No tienes permisos suficientes para realizar esta acción.',
           });
           return Promise.reject(errorData);
@@ -235,7 +245,7 @@ const setupHttpClient = (api: AxiosInstance) => {
           alert.showAlert({
             type: 'error',
             title: `${errorData.statusCode} ${error.response.statusText}`,
-            content: errorData.message,
+            content: formattedMessage,
           });
         }
 

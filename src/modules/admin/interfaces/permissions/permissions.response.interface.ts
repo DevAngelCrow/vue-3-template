@@ -1,4 +1,4 @@
-import { PermissionsCategory } from './permission.category.interface';
+import type { PermissionsCategory } from './permission.category.interface';
 
 export interface PermissionsResponse {
   id: string;

@@ -143,17 +143,17 @@
 </template>
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue';
-import {
+import type {
   AutoCompleteChangeEvent,
   AutoCompleteCompleteEvent,
-  Checkbox,
 } from 'primevue';
+import { Checkbox } from 'primevue';
 
-import { Country } from '@/core/services/interfaces/auth/country.interface';
-import { GeographicDivisionResponse } from '@/modules/catalogs/interfaces/geographic-division/geographic-division.response.interface';
-import { GeographicDivisionTypeResponse } from '@/modules/catalogs/interfaces/geographic-division-type/geographic-division-type.response.interface';
+import type { Country } from '@/core/services/interfaces/auth/country.interface';
+import type { GeographicDivisionResponse } from '@/modules/catalogs/interfaces/geographic-division/geographic-division.response.interface';
+import type { GeographicDivisionTypeResponse } from '@/modules/catalogs/interfaces/geographic-division-type/geographic-division-type.response.interface';
 
-import { useAuth } from '../composables/useAuth';
+import type { useAuth } from '../composables/useAuth';
 type useAuthType = ReturnType<typeof useAuth>;
 const useAuthInstance = inject<useAuthType>('useAuthInstance')!;
 const {

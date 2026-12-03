@@ -1,4 +1,4 @@
-import { CategoryStatus } from './global-status.category-status.interface';
+import type { CategoryStatus } from './global-status.category-status.interface';
 
 export interface GlobalStatusResponse {
   id: string;

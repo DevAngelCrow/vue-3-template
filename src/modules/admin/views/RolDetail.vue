@@ -156,14 +156,15 @@
 </template>
 <script setup lang="ts">
 import { ref, reactive, onMounted, provide } from 'vue';
-import { AutoCompleteCompleteEvent, Button } from 'primevue';
+import type { AutoCompleteCompleteEvent } from 'primevue';
+import { Button } from 'primevue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useLoaderStore } from '@/core/store';
 
 import { useRole } from '../composables/useRole';
 import RolePermissionDataTable from '../components/roles/RolePermissionDataTable.vue';
-import { RoleForm } from '../interfaces/role/role.form.interface';
+import type { RoleForm } from '../interfaces/role/role.form.interface';
 
 const roleInstance = useRole();
 provide('useRole', roleInstance);

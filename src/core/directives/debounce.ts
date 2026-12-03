@@ -2,13 +2,30 @@ import type { Directive, DirectiveBinding } from 'vue';
 
 import { debounce } from '../utils/debounceFunction';
 
+type DirectiveEventHandler = (..._args: unknown[]) => void;
+
 interface ElementBinding {
   event: string;
-  handler: (..._args: any[]) => void;
-  debouncedHandler: (..._args: any[]) => void;
+  handler: DirectiveEventHandler;
+  debouncedHandler: (event: Event) => void;
 }
 
 const elementMap = new WeakMap<HTMLElement, ElementBinding>();
+
+const resolveExpressionPreview = (binding: DirectiveBinding): string => {
+  const getDef: unknown = Reflect.get(binding, '_getDef');
+  if (typeof getDef === 'function') {
+    const def: unknown = getDef();
+    if (typeof def === 'object' && def !== null && 'exp' in def) {
+      const exp = Reflect.get(def, 'exp');
+      if (typeof exp === 'string') return exp;
+    }
+  }
+  return 'unknown';
+};
+
+const isDirectiveHandler = (value: unknown): value is DirectiveEventHandler =>
+  typeof value === 'function';
 
 /**
  * @deprecated Esta directiva genera alto acoplamiento con el DOM y los componentes UI.
@@ -39,8 +56,8 @@ export const debounceDirective: Directive = {
     const delay = binding?.arg ? parseInt(binding?.arg, 10) : 300;
 
     // VALIDACIÓN CRÍTICA: Detectar si se está pasando el resultado de una función
-    if (typeof binding.value !== 'function') {
-      const expression = (binding as any)._getDef?.()?.exp || 'unknown';
+    if (!isDirectiveHandler(binding.value)) {
+      const expression = resolveExpressionPreview(binding);
 
       // Deshabilitar el elemento para evitar ejecuciones infinitas
       el.style.opacity = '0.5';
@@ -71,17 +88,23 @@ export const debounceDirective: Directive = {
         );
       };
 
+      const wrappedBlockHandler: DirectiveEventHandler = event => {
+        if (event instanceof Event) {
+          blockHandler(event);
+        }
+      };
+
       el.addEventListener(baseEvent, blockHandler, { capture: true });
       elementMap.set(el, {
         event: baseEvent,
-        handler: blockHandler as any,
-        debouncedHandler: blockHandler as any,
+        handler: wrappedBlockHandler,
+        debouncedHandler: blockHandler,
       });
 
       return;
     }
 
-    const handler = binding.value as (..._args: any[]) => void;
+    const handler = binding.value;
 
     // Crear un wrapper que maneje los modificadores de teclas
     const wrappedHandler = (event: Event) => {
@@ -121,9 +144,16 @@ export const debounceDirective: Directive = {
     };
 
     const debouncedHandler = debounce(wrappedHandler, delay);
+    const safeDebouncedHandler = (event: Event) => {
+      debouncedHandler(event);
+    };
 
-    elementMap.set(el, { event: baseEvent, handler, debouncedHandler });
-    el.addEventListener(baseEvent, debouncedHandler);
+    elementMap.set(el, {
+      event: baseEvent,
+      handler,
+      debouncedHandler: safeDebouncedHandler,
+    });
+    el.addEventListener(baseEvent, safeDebouncedHandler);
   },
 
   updated(el: HTMLElement, binding: DirectiveBinding) {
@@ -131,8 +161,8 @@ export const debounceDirective: Directive = {
     if (!stored) return;
 
     // Validar nuevamente en cada actualización
-    if (typeof binding.value !== 'function') {
-      const expression = (binding as any)._getDef?.()?.exp || 'unknown';
+    if (!isDirectiveHandler(binding.value)) {
+      const expression = resolveExpressionPreview(binding);
 
       // Si no estaba bloqueado antes, bloquearlo ahora
       if (!el.hasAttribute('disabled')) {
@@ -151,7 +181,7 @@ export const debounceDirective: Directive = {
       return;
     }
 
-    const newHandler = binding.value as (..._args: any[]) => void;
+    const newHandler = binding.value;
 
     // Solo actualizar si el handler realmente cambió
     if (stored.handler !== newHandler) {
@@ -216,16 +246,19 @@ export const debounceDirective: Directive = {
 
       // Crear nuevo debounced handler
       const debouncedHandler = debounce(wrappedHandler, delay);
+      const safeDebouncedHandler = (event: Event) => {
+        debouncedHandler(event);
+      };
 
       // Actualizar el mapa
       elementMap.set(el, {
         event: baseEvent,
         handler: newHandler,
-        debouncedHandler,
+        debouncedHandler: safeDebouncedHandler,
       });
 
       // Agregar nuevo listener
-      el.addEventListener(baseEvent, debouncedHandler);
+      el.addEventListener(baseEvent, safeDebouncedHandler);
     }
   },
 

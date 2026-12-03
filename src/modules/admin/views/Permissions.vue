@@ -127,7 +127,7 @@ import { computed, provide, reactive, ref } from 'vue';
 import { Button } from 'primevue';
 
 import { usePermission } from '../composables/usePermissions';
-import { PermissionsResponse } from '../interfaces/permissions/permissions.response.interface';
+import type { PermissionsResponse } from '../interfaces/permissions/permissions.response.interface';
 import PermissionFormModal from '../components/permissions/PermissionFormModal.vue';
 
 const permissionInstance = usePermission();

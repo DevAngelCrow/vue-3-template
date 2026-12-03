@@ -86,16 +86,16 @@
 </template>
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue';
-import { AutoCompleteCompleteEvent } from 'primevue';
+import type { AutoCompleteCompleteEvent } from 'primevue';
 
 import AppModal from '@/core/components/AppModal.vue';
 import { useLoaderStore } from '@/core/store';
-import { CountryResponse } from '@/modules/catalogs/interfaces/country.response.interface';
-import { GeographicDivisionTypeSimple } from '@/modules/catalogs/interfaces/geographic-division/geographic-division.type.interface';
-import { GeographicDivisionParent } from '@/modules/catalogs/interfaces/geographic-division/geographic-division.parent.interface';
+import type { CountryResponse } from '@/modules/catalogs/interfaces/country.response.interface';
+import type { GeographicDivisionTypeSimple } from '@/modules/catalogs/interfaces/geographic-division/geographic-division.type.interface';
+import type { GeographicDivisionParent } from '@/modules/catalogs/interfaces/geographic-division/geographic-division.parent.interface';
 
-import { useGeographicDivision } from '../../composables/useGeographicDivision';
-import { GeographicDivisionForm } from '../../interfaces/geographic-division/geographic-division.form.interface';
+import type { useGeographicDivision } from '../../composables/useGeographicDivision';
+import type { GeographicDivisionForm } from '../../interfaces/geographic-division/geographic-division.form.interface';
 
 type GeographicDivisionInstance = ReturnType<typeof useGeographicDivision>;
 

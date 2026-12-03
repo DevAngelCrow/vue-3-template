@@ -11,3 +11,8 @@ export interface DocumentPrefixForm {
   current_value: number;
   active?: boolean;
 }
+
+export type UpdateDocumentPrefixPayload = Omit<
+  Partial<DocumentPrefixForm>,
+  'id' | 'code'
+>;

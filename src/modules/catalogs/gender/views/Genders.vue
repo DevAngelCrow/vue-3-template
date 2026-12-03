@@ -81,7 +81,7 @@ import AppDataTable from '@/core/components/AppDataTable.vue';
 import AppSkeleton from '@/core/components/AppSkeleton.vue';
 
 import { useGender } from '../../composables/useGender';
-import { GenderResponse } from '../../interfaces/gender/gender.response.interface';
+import type { GenderResponse } from '../../interfaces/gender/gender.response.interface';
 import GenderFormModal from '../components/GenderFormModal.vue';
 
 const {

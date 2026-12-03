@@ -8,12 +8,12 @@ import {
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { useAlertStore } from '@/core/store';
 import { debounce } from '@/core/utils/debounceFunction';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
-import {
+import type {
   ProviderStorageForm,
   ProviderStorageResponse,
 } from '../interfaces/storage/provider-storage.interface';

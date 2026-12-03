@@ -8,17 +8,17 @@ import {
   useQueryClient,
 } from '@tanstack/vue-query';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { useAlertStore } from '@/core/store';
 import { debounce } from '@/core/utils/debounceFunction';
 import { sanitizedValueInput } from '@/core/utils/inputTextValidations';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
 import catalogServices from '../Services/catalog.services';
-import { GlobalStatusResponse } from '../interfaces/global-status/global-status.response.interface';
-import { GlobalStatusForm } from '../interfaces/global-status/global-status.form.interface';
-import { CategoryStatus } from '../interfaces/global-status/global-status.category-status.interface';
-import { CategoryStatusResponse } from '../interfaces/category-status/category-status.response.interface';
+import type { GlobalStatusResponse } from '../interfaces/global-status/global-status.response.interface';
+import type { GlobalStatusForm } from '../interfaces/global-status/global-status.form.interface';
+import type { CategoryStatus } from '../interfaces/global-status/global-status.category-status.interface';
+import type { CategoryStatusResponse } from '../interfaces/category-status/category-status.response.interface';
 import { categoryStatusKeys } from './useCategoryStatus';
 
 export type FilterGlobalStatusType = {
@@ -57,8 +57,7 @@ export function useGlobalStatus() {
         .string()
         .required('La descripción es obligatoria')
         .min(5, 'La descripción debe tener al menos 5 caracteres')
-        .max(255, 'La descripción no puede tener más de 255 caracteres')
-        .nullable(),
+        .max(255, 'La descripción no puede tener más de 255 caracteres'),
       state_color: yup
         .string()
         .max(10, 'El color del estado no puede tener más de 10 caracteres')

@@ -55,6 +55,9 @@ export type ProductFilters = {
   status?: boolean | 'Todos';
 };
 
+type ProductListResult = { data: ProductItem[]; total_items?: number };
+type ToggleStatusContext = { previousData: ProductListResult | undefined };
+
 export const productKeys = createQueryKeys<
   ProductFilters & { page?: number; per_page?: number }
 >('products');
@@ -137,8 +140,8 @@ export function useProductQuery() {
       // Cancelar consultas salientes
       await queryClient.cancelQueries({ queryKey: productKeys.lists() });
 
-      // Obtener snapshot anterior
-      const previousData = queryClient.getQueryData(
+      // Obtener snapshot anterior tipado (cero `any`)
+      const previousData = queryClient.getQueryData<ProductListResult>(
         productKeys.list({
           page: pagination.page,
           per_page: pagination.per_page,
@@ -149,7 +152,7 @@ export function useProductQuery() {
       );
 
       // Actualizar optimistamente la caché local
-      queryClient.setQueryData(
+      queryClient.setQueryData<ProductListResult>(
         productKeys.list({
           page: pagination.page,
           per_page: pagination.per_page,
@@ -157,23 +160,24 @@ export function useProductQuery() {
           status:
             appliedFilter.status === 'Todos' ? undefined : appliedFilter.status,
         }),
-        (old: any) => {
+        old => {
           if (!old?.data) return old;
           return {
             ...old,
-            data: old.data.map((item: ProductItem) =>
+            data: old.data.map(item =>
               item.id === id ? { ...item, active: !item.active } : item,
             ),
           };
         },
       );
 
-      return { previousData };
+      const context: ToggleStatusContext = { previousData };
+      return context;
     },
-    onError: (_err, _id, context: any) => {
+    onError: (_err, _id, context: ToggleStatusContext | undefined) => {
       // Revertir a los datos previos en caso de error
       if (context?.previousData) {
-        queryClient.setQueryData(
+        queryClient.setQueryData<ProductListResult>(
           productKeys.list({
             page: pagination.page,
             per_page: pagination.per_page,
@@ -209,27 +213,32 @@ export function useProductQuery() {
 
 ---
 
-## 3. Integración en la Vista con Skeletons y Estado de Carga
+## 3. Integración en la Vista con `AppSkeleton` (Sin `:loading` en `AppDataTable`)
 
-En la vista (`Products.vue`), utilizar el estado de TanStack Query para orquestar la UI:
+Según `AGENTS.md` (sección 8), en la vista (`Products.vue`) toda tabla debe envolverse con `<AppSkeleton :loading="isFetching" ...>`; **está terminantemente prohibido pasar `:loading` a `<AppDataTable>`** o usar `storeLoader.isFetching`:
 
 ```vue
 <template>
-  <!-- Loader / Skeleton durante la primera carga -->
-  <AppSkeleton v-if="isPending" />
-
-  <!-- Tabla con loading state durante refetching o cambio de página -->
-  <AppDataTable
-    v-else
-    :items="items"
-    :headers="headers"
+  <AppSkeleton
     :loading="isFetching"
-    :total-items="pagination.total_items"
-    v-model:page="pagination.page"
-    v-model:per-page="pagination.per_page"
+    variant="table"
+    :rows="pagination.per_page"
+    :headers="headers"
+    show-paginator
   >
-    <!-- Columnas personalizadas -->
-  </AppDataTable>
+    <AppDataTable
+      :items="items"
+      :headers="headers"
+      :paginator="true"
+      :per_page="pagination.per_page"
+      :total_items="pagination.total_items"
+      :page="pagination.page"
+      @page-update="handlePagination"
+      @per-page-update="handlePerPagePagination"
+    >
+      <!-- Columnas personalizadas -->
+    </AppDataTable>
+  </AppSkeleton>
 </template>
 ```
 
@@ -238,8 +247,8 @@ En la vista (`Products.vue`), utilizar el estado de TanStack Query para orquesta
 ## 4. Validación de Calidad
 
 ```bash
-npm run check:types
-npm run lint
+npm run check        # eslint src tests && vue-tsc -b --noEmit && vitest run
+npm run test:e2e     # Playwright (flujos críticos)
 ```
 
-Garantizar que todas las funciones de `useMutation` y `useQuery` mantengan tipos explícitos para sus payloads y retornos.
+Garantizar cero `any`, que todas las funciones de `useMutation`/`useQuery` mantengan tipos explícitos y que los endpoints consumidos por el servicio tengan cobertura en `tests/contracts/` (ver `vue3-testing-and-playwright`).

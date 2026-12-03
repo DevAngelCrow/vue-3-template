@@ -11,17 +11,17 @@ import authServices from '@/core/services/auth.services';
 import { sanitizedValueInput } from '@/core/utils/inputTextValidations';
 import { useAuthStore } from '@/core/store/useAuthStore';
 import { CreateDateFromFormat, FormatDate } from '@/core/utils/dates';
-import { PrimeVueFile } from '@/types/PrimeVueFile';
-import { DocumentType } from '@/core/services/interfaces/auth/documentType.interface';
-import { Gender } from '@/core/services/interfaces/auth/gender.interface';
-import { MaritalStatus } from '@/core/services/interfaces/auth/maritalStatus.interface';
-import { Country } from '@/core/services/interfaces/auth/country.interface';
-import { GeographicDivisionTypeResponse } from '@/modules/catalogs/interfaces/geographic-division-type/geographic-division-type.response.interface';
-import { GeographicDivisionResponse } from '@/modules/catalogs/interfaces/geographic-division/geographic-division.response.interface';
+import type { PrimeVueFile } from '@/types/PrimeVueFile';
+import type { DocumentType } from '@/core/services/interfaces/auth/documentType.interface';
+import type { Gender } from '@/core/services/interfaces/auth/gender.interface';
+import type { MaritalStatus } from '@/core/services/interfaces/auth/maritalStatus.interface';
+import type { Country } from '@/core/services/interfaces/auth/country.interface';
+import type { GeographicDivisionTypeResponse } from '@/modules/catalogs/interfaces/geographic-division-type/geographic-division-type.response.interface';
+import type { GeographicDivisionResponse } from '@/modules/catalogs/interfaces/geographic-division/geographic-division.response.interface';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
-import { DocumentTypeObject } from '../interfaces/documentType.interface';
-import { NationalitiesArray } from '../interfaces/nationalitiesArray.interface';
+import type { DocumentTypeObject } from '../interfaces/documentType.interface';
+import type { NationalitiesArray } from '../interfaces/nationalitiesArray.interface';
 
 export const authProfileKeys = createQueryKeys('auth-profile');
 export const authNationalitiesKeys = createQueryKeys('auth-nationalities');
@@ -70,22 +70,35 @@ export function useAuth() {
         }),
       gender: yup.string().optional(),
       maritalStatus: yup.string().optional(),
-      phoneNumber: yup.string().optional().min(9).max(9),
+      phoneNumber: yup
+        .string()
+        .optional()
+        .max(15, 'El teléfono debe tener máximo 15 caracteres'),
       status: yup.string().optional(),
       nationalities: yup.array<NationalitiesArray>().optional(),
       file_img: yup
         .mixed<PrimeVueFile[]>()
         .optional()
-        .test('fileSize', 'El tamaño de la imágen es muy grande', value => {
-          if (!value || (value as PrimeVueFile[]).length === 0) return true;
-          return (value as PrimeVueFile[]).every(file => file.size <= 1000000);
-        })
-        .test('fileType', 'Formato no permitido', value => {
-          if (!value || (value as PrimeVueFile[]).length === 0) return true;
-          return (value as PrimeVueFile[]).every(file =>
-            ['image/jpeg', 'image/png', 'image/jpg'].includes(file.type),
-          );
-        }),
+        .test(
+          'fileSize',
+          'El tamaño de la imagen es muy grande (máx 5MB)',
+          value => {
+            if (!Array.isArray(value) || value.length === 0) return true;
+            return value.every(file => file.size <= 5 * 1024 * 1024);
+          },
+        )
+        .test(
+          'fileType',
+          'Formato no permitido (JPEG, PNG, GIF o WEBP)',
+          value => {
+            if (!Array.isArray(value) || value.length === 0) return true;
+            return value.every(file =>
+              ['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(
+                file.type,
+              ),
+            );
+          },
+        ),
       street: yup.string().optional().min(3),
       streetNumber: yup.string().optional().min(1),
       neighborhood: yup.string().optional().min(3),
@@ -287,13 +300,13 @@ export function useAuth() {
         lastName.value = details.last_name;
         maritalStatus.value = details.id_marital_status;
         birthDate.value = FormatDate(details.birth_date ?? '', 'DD/MM/YYYY');
-        nationalities.value = details.nationalities;
+        nationalities.value = details.nationalities ?? [];
         gender.value = details.id_gender;
         phoneNumber.value = details.phone_number;
         status.value = details.id_status;
         documentType.value = details.document_type;
-        documentTypeId.value = details.document_type?.id;
-        documentNumber.value = details.document?.document_number;
+        documentTypeId.value = details.document_type?.id ?? '';
+        documentNumber.value = details.document?.document_number ?? '';
         country.value = details.country || null;
         geographic_divisions_type.value =
           details.geographic_division_type || null;
@@ -304,7 +317,7 @@ export function useAuth() {
         neighborhood.value = details.neighborhood;
         block.value = details.block;
         pathway.value = details.pathway;
-        current.value = details.current;
+        current.value = details.current ?? false;
         idPeople.value = details.id_people || '';
         idAddress.value = details.id_address || '';
         idDocument.value = details.document?.id || '';
@@ -591,7 +604,10 @@ export function useAuth() {
       }
 
       if (values.file_img && values.file_img.length > 0) {
-        formData.append('file_img', values.file_img[0] as unknown as Blob);
+        const selectedFile = values.file_img[0];
+        if (selectedFile instanceof Blob) {
+          formData.append('file_img', selectedFile);
+        }
       }
 
       await updateProfileMutation.mutateAsync({

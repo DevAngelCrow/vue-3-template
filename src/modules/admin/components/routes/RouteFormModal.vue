@@ -42,8 +42,8 @@ import { computed, ref, inject } from 'vue';
 
 import { useLoaderStore } from '@/core/store';
 
-import { useAdmin } from '../../composables/useAdmin';
-import { RouteForm } from '../../interfaces/routes/route-form.interface';
+import type { useAdmin } from '../../composables/useAdmin';
+import type { RouteForm } from '../../interfaces/routes/route-form.interface';
 import RoutePermissionDataTable from './RoutePermissionDataTable.vue';
 import RouteFormComponent from './RouteForm.vue';
 

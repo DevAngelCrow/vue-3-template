@@ -8,14 +8,14 @@ import {
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { useAlertStore } from '@/core/store';
 import { debounce } from '@/core/utils/debounceFunction';
 import { sanitizedValueInput } from '@/core/utils/inputTextValidations';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
-import { CategoryStatusResponse } from '../interfaces/category-status/category-status.response.interface';
-import { CategoryStatusForm } from '../interfaces/category-status/category-status.form.interface';
+import type { CategoryStatusResponse } from '../interfaces/category-status/category-status.response.interface';
+import type { CategoryStatusForm } from '../interfaces/category-status/category-status.form.interface';
 import catalogServices from '../Services/catalog.services';
 
 export type FilterCategoryStatusType = {
@@ -55,10 +55,10 @@ export function useCategoryStatus() {
         .max(10, 'El código no puede tener más de 10 caracteres'),
       description: yup
         .string()
+        .required('La descripción es obligatoria')
         .min(5, 'La descripción debe tener al menos 5 caracteres')
-        .max(150, 'La descripción no puede tener más de 150 caracteres')
-        .nullable(),
-      active: yup.boolean(),
+        .max(150, 'La descripción no puede tener más de 150 caracteres'),
+      active: yup.boolean().default(true),
     }),
   });
 

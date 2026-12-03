@@ -95,7 +95,7 @@ import { Button } from 'primevue';
 
 import { debounce } from '@/core/utils/debounceFunction';
 
-import { useUserRole } from '../../composables/useUserRole';
+import type { useUserRole } from '../../composables/useUserRole';
 
 type UserRoleType = ReturnType<typeof useUserRole>;
 

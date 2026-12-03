@@ -7,21 +7,62 @@ import globals from 'globals';
 import prettier from 'eslint-config-prettier';
 import importPlugin from 'eslint-plugin-import';
 
+const importOrderRule = [
+  'warn',
+  {
+    groups: [
+      ['builtin', 'external'],
+      'internal',
+      ['parent', 'sibling', 'index'],
+    ],
+    pathGroups: [
+      {
+        pattern: '@/**',
+        group: 'internal',
+        position: 'before',
+      },
+    ],
+    pathGroupsExcludedImportTypes: ['builtin'],
+    'newlines-between': 'always',
+  },
+];
+
+const strictTypeScriptRules = {
+  'no-unused-vars': 'off',
+  '@typescript-eslint/no-explicit-any': 'error',
+  '@typescript-eslint/consistent-type-imports': [
+    'error',
+    { prefer: 'type-imports', fixStyle: 'separate-type-imports' },
+  ],
+  '@typescript-eslint/no-unused-vars': [
+    'warn',
+    {
+      argsIgnorePattern: '^_',
+      varsIgnorePattern: '^_',
+      caughtErrorsIgnorePattern: '^_',
+    },
+  ],
+};
+
 export default [
   {
-    // Ignorar archivos y directorios globales que no deben ser lintados
     ignores: [
       'node_modules/**',
       'dist/**',
-      'commitlint.config.ts', // Generalmente no se linta
-      'eslint.config.ts', // Generalmente no se linta a sí mismo
+      'dist-node/**',
+      'playwright-report/**',
+      'test-results/**',
+      'blob-report/**',
+      'coverage/**',
+      'commitlint.config.ts',
+      'eslint.config.ts',
     ],
   },
-  js.configs.recommended, // Configuración recomendada para JavaScript
+  js.configs.recommended,
 
-  // --- Bloque de configuración para archivos específicos de Node.js (como vite.config.ts) ---
+  // --- Archivos de configuración Node (vite, vitest, playwright) ---
   {
-    files: ['vite.config.ts'], // Aplica solo a vite.config.ts
+    files: ['vite.config.ts', 'vitest.config.ts', 'playwright.config.ts'],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
@@ -36,22 +77,13 @@ export default [
       '@typescript-eslint': tseslint,
     },
     rules: {
-      'no-unused-vars': 'off',
-      '@typescript-eslint/no-unused-vars': [
-        'warn',
-        {
-          argsIgnorePattern: '^_',
-          varsIgnorePattern: '^_',
-          caughtErrorsIgnorePattern: '^_',
-        },
-      ],
+      ...strictTypeScriptRules,
     },
   },
 
-  // --- Bloque de configuración para archivos TypeScript puros de la aplicación (.ts, .tsx) ---
+  // --- Archivos TypeScript de la aplicación (src/) ---
   {
-    files: ['**/*.ts', '**/*.tsx'],
-    ignores: ['vite.config.ts'],
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
@@ -76,44 +108,52 @@ export default [
       },
     },
     rules: {
-      'no-unused-vars': 'off',
-      '@typescript-eslint/no-unused-vars': [
-        'warn',
-        {
-          argsIgnorePattern: '^_',
-          varsIgnorePattern: '^_',
-          caughtErrorsIgnorePattern: '^_',
-        },
-      ],
+      ...strictTypeScriptRules,
       '@typescript-eslint/explicit-module-boundary-types': 'off',
-      'import/order': [
-        'warn',
-        {
-          groups: [
-            ['builtin', 'external'],
-            'internal',
-            ['parent', 'sibling', 'index'],
-          ],
-          pathGroups: [
-            {
-              pattern: '@/**',
-              group: 'internal',
-              position: 'before',
-            },
-          ],
-          pathGroupsExcludedImportTypes: ['builtin'],
-          'newlines-between': 'always',
-        },
-      ],
+      'import/order': importOrderRule,
       'import/no-unresolved': 'error',
       'import/no-duplicates': 'warn',
     },
   },
 
-  // --- Bloque de configuración para archivos Vue y TypeScript (.vue) ---
+  // --- Archivos de pruebas (tests/) ---
   {
-    files: ['**/*.vue'],
-    ignores: ['vite.config.ts'],
+    files: ['tests/**/*.ts'],
+    languageOptions: {
+      parser: tsParser,
+      parserOptions: {
+        ecmaVersion: 'latest',
+        sourceType: 'module',
+      },
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        ...globals.es2021,
+      },
+    },
+    plugins: {
+      '@typescript-eslint': tseslint,
+      import: importPlugin,
+    },
+    settings: {
+      'import/resolver': {
+        typescript: {
+          project: './tsconfig.json',
+          alwaysTryTypes: true,
+        },
+      },
+    },
+    rules: {
+      ...strictTypeScriptRules,
+      'import/order': importOrderRule,
+      'import/no-unresolved': 'error',
+      'import/no-duplicates': 'warn',
+    },
+  },
+
+  // --- Archivos Vue y TypeScript (src/**/*.vue) ---
+  {
+    files: ['src/**/*.vue'],
     languageOptions: {
       parser: vueParser,
       parserOptions: {
@@ -143,34 +183,8 @@ export default [
     rules: {
       'vue/multi-word-component-names': 'off',
       'vue/no-unused-vars': 'warn',
-      'no-unused-vars': 'off',
-      '@typescript-eslint/no-unused-vars': [
-        'warn',
-        {
-          argsIgnorePattern: '^_',
-          varsIgnorePattern: '^_',
-          caughtErrorsIgnorePattern: '^_',
-        },
-      ],
-      'import/order': [
-        'warn',
-        {
-          groups: [
-            ['builtin', 'external'],
-            'internal',
-            ['parent', 'sibling', 'index'],
-          ],
-          pathGroups: [
-            {
-              pattern: '@/**',
-              group: 'internal',
-              position: 'before',
-            },
-          ],
-          pathGroupsExcludedImportTypes: ['builtin'],
-          'newlines-between': 'always',
-        },
-      ],
+      ...strictTypeScriptRules,
+      'import/order': importOrderRule,
       'import/no-unresolved': 'error',
       'import/no-duplicates': 'warn',
     },

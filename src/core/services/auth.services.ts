@@ -1,26 +1,68 @@
-import { LocationQueryValue } from 'vue-router';
+import type { LocationQueryValue } from 'vue-router';
 
-import { GeographicDivisionTypeResponse } from '@/modules/catalogs/interfaces/geographic-division-type/geographic-division-type.response.interface';
-import { GeographicDivisionResponse } from '@/modules/catalogs/interfaces/geographic-division/geographic-division.response.interface';
+import type { GeographicDivisionTypeResponse } from '@/modules/catalogs/interfaces/geographic-division-type/geographic-division-type.response.interface';
+import type { GeographicDivisionResponse } from '@/modules/catalogs/interfaces/geographic-division/geographic-division.response.interface';
+import type { CountryResponse } from '@/modules/catalogs/interfaces/country.response.interface';
 import type { RequestEmailChangeForm } from '@/modules/auth/interfaces/email-change.interface';
 import type { ActiveSessionItem } from '@/modules/auth/interfaces/session.interface';
 
+import type { HttpClientRequestConfig } from '../interfaces/httpClient.interface';
 import { httpClient } from '../utils/httpClient';
-import { ApiResponseGeneric } from './interfaces/apiResponseGeneric.interface';
-import { Country } from './interfaces/auth/country.interface';
-import { DocumentType } from './interfaces/auth/documentType.interface';
-import { Gender } from './interfaces/auth/gender.interface';
-import { MaritalStatus } from './interfaces/auth/maritalStatus.interface';
-import {
+import type { ApiResponseGeneric } from './interfaces/apiResponseGeneric.interface';
+import type { Country } from './interfaces/auth/country.interface';
+import type { DocumentType } from './interfaces/auth/documentType.interface';
+import type { Gender } from './interfaces/auth/gender.interface';
+import type { MaritalStatus } from './interfaces/auth/maritalStatus.interface';
+import type {
   ApiResponseMenu,
   MenuResponseData,
 } from './interfaces/auth/apiResponseMenu.interface';
-import { Login } from './interfaces/auth/login.interface';
-import { ApiResponseLogin } from './interfaces/auth/apiResponseLogin.interface';
-import { ApiResponseLogout } from './interfaces/auth/apiResponseLogout.interface';
-import { ProfileDetails } from './interfaces/auth/profileDetails.interface';
-import { ApiResponseGenericSingle } from './interfaces/apiResponseGenericSingle.interface';
-import { ApiPostResponse } from './apiPostResponse.interface';
+import type { Login } from './interfaces/auth/login.interface';
+import type { ApiResponseLogin } from './interfaces/auth/apiResponseLogin.interface';
+import type { ApiResponseLogout } from './interfaces/auth/apiResponseLogout.interface';
+import type { ProfileDetails } from './interfaces/auth/profileDetails.interface';
+import type { ApiResponseGenericSingle } from './interfaces/apiResponseGenericSingle.interface';
+import type { ApiPostResponse } from './apiPostResponse.interface';
+
+export interface AuthGeoDivisionsQueryParams {
+  page?: number;
+  per_page?: number;
+  filter?: string;
+  active?: boolean;
+  id_country?: string;
+  id_parent?: string;
+  id_type?: string;
+  level?: number;
+}
+
+export interface AuthGeoDivisionTypesQueryParams {
+  page?: number;
+  per_page?: number;
+  filter?: string;
+  active?: boolean;
+  id_country?: string;
+}
+
+export interface PublicGeoDivisionsQueryParams {
+  id_country?: string;
+  level?: number;
+}
+
+const isAllowedVerifyEmailUrl = (url: string): boolean => {
+  const trimmed = url.trim().replace(/^\/+/, '');
+  if (
+    trimmed === 'auth/verify-email' ||
+    trimmed === 'api/v1/auth/verify-email'
+  ) {
+    return true;
+  }
+  try {
+    const parsed = new URL(url);
+    return parsed.pathname.endsWith('/auth/verify-email');
+  } catch {
+    return false;
+  }
+};
 
 const getMaritalStatus = async (): Promise<
   ApiResponseGeneric<MaritalStatus>
@@ -34,7 +76,8 @@ const getMaritalStatus = async (): Promise<
 
 const getGenders = async (): Promise<ApiResponseGeneric<Gender>> => {
   const response = await httpClient.get<ApiResponseGeneric<Gender>>(
-    'catalogs/genders?page=1&per_page=10',
+    'catalogs/genders',
+    { page: 1, per_page: 100 },
   );
   return response.data;
 };
@@ -47,16 +90,36 @@ const getCountriesNationalities = async (): Promise<
   return response.data;
 };
 
+const getPublicCountries = async (
+  config?: HttpClientRequestConfig,
+): Promise<ApiResponseGenericSingle<CountryResponse[]>> => {
+  const response = await httpClient.get<
+    ApiResponseGenericSingle<CountryResponse[]>
+  >('catalogs/countries/public', undefined, config);
+  return response.data;
+};
+
+const getPublicGeographicDivisions = async (
+  params: PublicGeoDivisionsQueryParams,
+  config?: HttpClientRequestConfig,
+): Promise<ApiResponseGenericSingle<GeographicDivisionResponse[]>> => {
+  const response = await httpClient.get<
+    ApiResponseGenericSingle<GeographicDivisionResponse[]>
+  >('catalogs/geographic-divisions/public', params, config);
+  return response.data;
+};
+
 const getGeographicalDivisions = async (
-  params?: object,
+  params?: AuthGeoDivisionsQueryParams,
 ): Promise<ApiResponseGeneric<GeographicDivisionResponse>> => {
   const response = await httpClient.get<
     ApiResponseGeneric<GeographicDivisionResponse>
   >('catalogs/geographic-divisions', params);
   return response.data;
 };
+
 const getGeographicalDivisionsTypes = async (
-  params: object,
+  params: AuthGeoDivisionTypesQueryParams,
 ): Promise<ApiResponseGeneric<GeographicDivisionTypeResponse>> => {
   const response = await httpClient.get<
     ApiResponseGeneric<GeographicDivisionTypeResponse>
@@ -74,7 +137,10 @@ const getDocumentTypes = async (): Promise<
 };
 
 const signUp = async (data: FormData) => {
-  const response = await httpClient.post('auth/sign-up', data);
+  const response = await httpClient.post<ApiPostResponse<null>>(
+    'auth/sign-up',
+    data,
+  );
   return response;
 };
 
@@ -83,44 +149,42 @@ const login = async (data: Login): Promise<ApiResponseLogin> => {
   return response.data;
 };
 
-const logout = async () => {
+const logout = async (): Promise<ApiResponseLogout> => {
   const response = await httpClient.post<ApiResponseLogout>('auth/logout');
   return response.data;
 };
 
 const verifyEmail = async (
-  url: LocationQueryValue[] | undefined | string,
   id: string,
   token: string,
+  url?: LocationQueryValue | LocationQueryValue[],
 ) => {
-  let urlFormatedString = url?.toString();
-  let response;
-  if (url === null || url === undefined) {
-    urlFormatedString = '';
+  if (url !== undefined && url !== null) {
+    const candidate = Array.isArray(url)
+      ? url.find((value): value is string => typeof value === 'string') || ''
+      : String(url);
+    if (candidate && !isAllowedVerifyEmailUrl(candidate)) {
+      throw new Error('URL de verificación de correo inválida');
+    }
   }
-  if (Array.isArray(url)) {
-    urlFormatedString = url.find(value => value !== null) || '';
-  }
-  if (urlFormatedString) {
-    response = await httpClient.get(
-      urlFormatedString + `?id=${id}&token=${token}`,
-    );
-  }
-  return response;
+  return httpClient.get<ApiPostResponse<null>>('auth/verify-email', {
+    id,
+    token,
+  });
 };
 
 const getMenu = async (): Promise<ApiResponseMenu<MenuResponseData>> => {
   const response =
-    await httpClient.get<ApiResponseMenu<MenuResponseData>>('security/menus/');
+    await httpClient.get<ApiResponseMenu<MenuResponseData>>('security/menus');
   return response.data;
 };
 
 const getProfileDetails = async (
-  params?: string,
+  idUser: string,
 ): Promise<ApiResponseGenericSingle<ProfileDetails>> => {
   const response = await httpClient.get<
     ApiResponseGenericSingle<ProfileDetails>
-  >(`profile/people/detail/${params}`);
+  >(`profile/people/detail/${idUser}`);
   return response.data;
 };
 
@@ -143,11 +207,11 @@ const updateProfile = async (
 const generateLinkResetPassword = async (
   email: string,
   turnstileToken?: string,
-): Promise<ApiPostResponse> => {
+): Promise<ApiPostResponse<null>> => {
   const payload = turnstileToken
     ? { email, turnstile_token: turnstileToken }
     : { email };
-  const response = await httpClient.post<ApiPostResponse>(
+  const response = await httpClient.post<ApiPostResponse<null>>(
     'auth/forgot-password',
     payload,
   );
@@ -155,11 +219,11 @@ const generateLinkResetPassword = async (
 };
 
 const resetPassword = async (
-  data: object,
-  params: object,
-): Promise<ApiPostResponse> => {
-  const response = await httpClient.put<ApiPostResponse>(
-    `auth/reset-password`,
+  data: { password: string },
+  params: { id: string; token: string },
+): Promise<ApiPostResponse<null>> => {
+  const response = await httpClient.put<ApiPostResponse<null>>(
+    'auth/reset-password',
     { ...data, ...params },
   );
   return response.data;
@@ -217,6 +281,8 @@ export default {
   getMaritalStatus,
   getGenders,
   getCountriesNationalities,
+  getPublicCountries,
+  getPublicGeographicDivisions,
   getDocumentTypes,
   signUp,
   verifyEmail,

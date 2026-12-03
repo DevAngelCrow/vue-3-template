@@ -135,7 +135,7 @@ import { computed, onMounted, provide, reactive, ref } from 'vue';
 import { Button } from 'primevue';
 
 import { useGeographicDivision } from '../../composables/useGeographicDivision';
-import { GeographicDivisionResponse } from '../../interfaces/geographic-division/geographic-division.response.interface';
+import type { GeographicDivisionResponse } from '../../interfaces/geographic-division/geographic-division.response.interface';
 import GeographicDivisionFormModal from '../components/GeographicDivisionFormModal.vue';
 
 const divisionInstance = useGeographicDivision();

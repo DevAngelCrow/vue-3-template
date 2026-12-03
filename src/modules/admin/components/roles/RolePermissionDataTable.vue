@@ -108,12 +108,13 @@ import {
   toRef,
   watch,
 } from 'vue';
-import { AutoCompleteCompleteEvent, Button } from 'primevue';
+import type { AutoCompleteCompleteEvent } from 'primevue';
+import { Button } from 'primevue';
 
 import { debounce } from '@/core/utils/debounceFunction';
 
-import { useRole } from '../../composables/useRole';
-import { CategoryPermissionsResponse } from '../../interfaces/role/role.category-permisions.response.interface';
+import type { useRole } from '../../composables/useRole';
+import type { CategoryPermissionsResponse } from '../../interfaces/role/role.category-permisions.response.interface';
 
 type RoleType = ReturnType<typeof useRole>;
 
@@ -139,18 +140,19 @@ const {
 } = rol;
 const selectedPermissionsIds = ref<Set<string>>(new Set());
 const selectAll = ref<boolean>(false);
-const permissionItemsFormated = ref<
-  {
-    id: string;
-    name: string;
-    description: string;
-    active: boolean;
-    state: boolean;
-  }[]
->([]);
+interface LocalPermissionRow {
+  id: string;
+  name: string;
+  description: string;
+  active: boolean;
+  state: boolean;
+  id_category_permissions?: string;
+}
+
+const permissionItemsFormated = ref<LocalPermissionRow[]>([]);
 const totalPermissions = ref<number>(0);
-const permissionsItemsLocal = ref<any>([]);
-const permissionsItemsFindLocal = ref<any>([]);
+const permissionsItemsLocal = ref<LocalPermissionRow[]>([]);
+const permissionsItemsFindLocal = ref<LocalPermissionRow[]>([]);
 const filterCategories = ref<CategoryPermissionsResponse[]>([]);
 const searchPermission = async (value: {
   name: string;

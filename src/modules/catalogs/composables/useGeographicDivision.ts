@@ -8,17 +8,17 @@ import {
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { useAlertStore } from '@/core/store';
 import { debounce } from '@/core/utils/debounceFunction';
 import { sanitizedValueInput } from '@/core/utils/inputTextValidations';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
-import { CountryResponse } from '../interfaces/country.response.interface';
-import { GeographicDivisionResponse } from '../interfaces/geographic-division/geographic-division.response.interface';
-import { GeographicDivisionForm } from '../interfaces/geographic-division/geographic-division.form.interface';
-import { GeographicDivisionTypeSimple } from '../interfaces/geographic-division/geographic-division.type.interface';
-import { GeographicDivisionParent } from '../interfaces/geographic-division/geographic-division.parent.interface';
+import type { CountryResponse } from '../interfaces/country.response.interface';
+import type { GeographicDivisionResponse } from '../interfaces/geographic-division/geographic-division.response.interface';
+import type { GeographicDivisionForm } from '../interfaces/geographic-division/geographic-division.form.interface';
+import type { GeographicDivisionTypeSimple } from '../interfaces/geographic-division/geographic-division.type.interface';
+import type { GeographicDivisionParent } from '../interfaces/geographic-division/geographic-division.parent.interface';
 import catalogServices from '../Services/catalog.services';
 import { countriesKeys } from './useCountries';
 
@@ -58,7 +58,7 @@ export function useGeographicDivision() {
       description: yup
         .string()
         .min(3, 'La descripción debe tener al menos 3 caracteres')
-        .max(255, 'La descripción debe tener menos de 255 caracteres')
+        .max(200, 'La descripción debe tener máximo 200 caracteres')
         .nullable(),
       country: yup.mixed<CountryResponse>().required('El país es requerido'),
       divisionType: yup
