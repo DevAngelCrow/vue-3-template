@@ -94,11 +94,11 @@ const stateVerified = ref<boolean | null>(null);
 const verifyEmail = async () => {
   try {
     useLoader.startLoading();
-    if (query.url && query.id && query.token) {
+    if (query.id && query.token) {
       const response = await authServices.verifyEmail(
-        query.url.toString(),
         query.id.toString(),
         query.token.toString(),
+        query.url,
       );
       if (response?.status === 200) {
         stateVerified.value = true;

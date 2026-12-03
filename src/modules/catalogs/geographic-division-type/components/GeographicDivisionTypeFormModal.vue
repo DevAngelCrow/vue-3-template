@@ -58,14 +58,14 @@
 </template>
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue';
-import { AutoCompleteCompleteEvent } from 'primevue';
+import type { AutoCompleteCompleteEvent } from 'primevue';
 
 import AppModal from '@/core/components/AppModal.vue';
 import { useLoaderStore } from '@/core/store';
-import { CountryResponse } from '@/modules/catalogs/interfaces/country.response.interface';
+import type { CountryResponse } from '@/modules/catalogs/interfaces/country.response.interface';
 
-import { useGeographicDivisionType } from '../../composables/useGeographicDivisionType';
-import { GeographicDivisionTypeForm } from '../../interfaces/geographic-division-type/geographic-division-type.form.interface';
+import type { useGeographicDivisionType } from '../../composables/useGeographicDivisionType';
+import type { GeographicDivisionTypeForm } from '../../interfaces/geographic-division-type/geographic-division-type.form.interface';
 
 type GeographicDivisionTypeInstance = ReturnType<
   typeof useGeographicDivisionType

@@ -14,11 +14,14 @@ Esta habilidad es el estándar para implementar formularios tipados y validados 
 1. **Uso de `defineField`**:
    - Para cada campo reactivo, utilizar la desestructuración `const [field, fieldAttrs] = defineField('fieldName')`.
    - Enlazar al componente con `v-model="field"` y `v-bind="fieldAttrs"`.
-2. **Reutilizar Reglas Centralizadas**:
+2. **Reutilizar Reglas Centralizadas y Catálogos Dinámicos**:
    - Importar utilidades de `@/core/utils/validationRules`: `requiredText`, `noEmojis`, `requiredNumber`, `optionalNumber`, `emailFormat`, `passwordValidation`.
-3. **Mapeo de Errores Semánticos**:
-   - Pasar `:error="errors.fieldName"` al componente `AppInput*`. Los componentes de la plantilla muestran los mensajes de error automáticamente con el token semántico `text-danger-600`.
-4. **Ciclo de Vida con `modalState`**:
+   - Todo selector de catálogo de dominio (`AppSelect`, `AppMultiSelect`, `AppAutocomplete`) debe consumir su endpoint mediante TanStack Query (`useQuery`), nunca arreglos quemados en el componente.
+3. **Alineación Estricto con DTOs de `hexagonal_template_nestjs`**:
+   - Requeridos, `@MaxLength`/`@MinLength` y tipos del esquema Yup deben reflejar exactamente los validadores de `class-validator` del DTO; con `forbidNonWhitelisted: true`, omitir campos que el `Update*Dto` no admita (ver `fullstack-contract-sync`).
+4. **Mapeo de Errores Semánticos**:
+   - Pasar `:error-messages="errors.fieldName"` al componente `AppInput*`. Los componentes de la plantilla muestran los mensajes de error automáticamente con el token semántico `text-danger-600`.
+5. **Ciclo de Vida con `modalState`**:
    - Al abrir en modo `add`: invocar `resetForm()`.
    - Al abrir en modo `edit` o `view`: invocar `setValues(itemData)`.
    - En modo `view`: pasar `:disabled="true"` o `:isReadonly="true"` a los inputs y ocultar el botón de envío.
@@ -29,10 +32,10 @@ Esta habilidad es el estándar para implementar formularios tipados y validados 
 
 | Componente         | Tipo de Dato              | Sintaxis de Enlace                         | Props Clave                                                 |
 | :----------------- | :------------------------ | :----------------------------------------- | :---------------------------------------------------------- |
-| `AppInputText`     | `string`                  | `v-model="name" v-bind="nameAttrs"`        | `label`, `placeholder`, `:error="errors.name"`              |
+| `AppInputText`     | `string`                  | `v-model="name" v-bind="nameAttrs"`        | `label`, `placeholder`, `:error-messages="errors.name"`     |
 | `AppSelect`        | `string \| number`        | `v-model="roleId" v-bind="roleAttrs"`      | `:options="roles" optionLabel="name" optionValue="id"`      |
 | `AppMultiSelect`   | `Array<string \| number>` | `v-model="permissions" v-bind="permAttrs"` | `:options="permissionsList" optionLabel="label"`            |
-| `AppInputNumber`   | `number`                  | `v-model="stock" v-bind="stockAttrs"`      | `label`, `:min="0"`, `:max="9999"`, `:error="errors.stock"` |
+| `AppInputNumber`   | `number`                  | `v-model="stock" v-bind="stockAttrs"`      | `label`, `:min="0"`, `:max="9999"`, `:error-messages="..."` |
 | `AppInputMoney`    | `number`                  | `v-model="price" v-bind="priceAttrs"`      | `label`, `currency="USD"`, `mode="currency"`                |
 | `AppDatePicker`    | `Date \| string`          | `v-model="birthDate" v-bind="birthAttrs"`  | `label`, `dateFormat="yy-mm-dd"`, `showIcon`                |
 | `AppCheckBox`      | `boolean`                 | `v-model="active" v-bind="activeAttrs"`    | `binary`, `label="Activo"`                                  |
@@ -123,6 +126,10 @@ export function useProductForm() {
 ```vue
 <script setup lang="ts">
 import { inject } from 'vue';
+import { useQuery } from '@tanstack/vue-query';
+import { Button } from 'primevue';
+
+import productServices from '../services/product.services';
 import type { UseProductReturn } from '../composables/useProduct';
 
 const props = defineProps<{
@@ -136,9 +143,12 @@ const props = defineProps<{
   };
 }>();
 
-const emit = defineEmits<{ (e: 'close'): void }>();
+const emit = defineEmits<{ close: [] }>();
 
-const composable = inject<UseProductReturn>('useProduct')!;
+const composable = inject<UseProductReturn>('useProduct');
+if (!composable) {
+  throw new Error('useProduct no fue provisto');
+}
 const {
   name,
   nameAttrs,
@@ -157,10 +167,11 @@ const {
   updateMutation,
 } = composable;
 
-const categories = [
-  { id: 'cat-1', name: 'Electrónica' },
-  { id: 'cat-2', name: 'Oficina' },
-];
+// Catálogos SIEMPRE consumidos desde el backend vía TanStack Query (nunca arrays quemados)
+const { data: categories } = useQuery({
+  queryKey: ['product-categories'],
+  queryFn: async () => (await productServices.getCategories()).data.data.data,
+});
 
 const onSubmit = handleSubmit(async formData => {
   if (props.modalState.mode === 'add') {
@@ -190,77 +201,81 @@ const handleClose = () => {
     :description="props.modalState.description"
     @hide="handleClose"
   >
-    <form
-      @submit.prevent="onSubmit"
-      class="grid grid-cols-1 md:grid-cols-2 gap-4"
-    >
-      <AppInputText
-        v-model="name"
-        v-bind="nameAttrs"
-        label="Nombre del Producto"
-        placeholder="Ej. Teclado Mecánico"
-        :error="errors.name"
-        :disabled="props.modalState.isReadonly"
-        class="col-span-2"
-      />
-
-      <AppInputText
-        v-model="sku"
-        v-bind="skuAttrs"
-        label="Código SKU"
-        placeholder="Ej. TEC-001"
-        :error="errors.sku"
-        :disabled="props.modalState.isReadonly"
-      />
-
-      <AppInputMoney
-        v-model="price"
-        v-bind="priceAttrs"
-        label="Precio"
-        :error="errors.price"
-        :disabled="props.modalState.isReadonly"
-      />
-
-      <AppSelect
-        v-model="categoryId"
-        v-bind="categoryIdAttrs"
-        label="Categoría"
-        :options="categories"
-        optionLabel="name"
-        optionValue="id"
-        placeholder="Selecciona categoría"
-        :error="errors.category_id"
-        :disabled="props.modalState.isReadonly"
-        class="col-span-2"
-      />
-
-      <div class="col-span-2 flex items-center gap-2">
-        <AppCheckBox
-          v-model="active"
-          v-bind="activeAttrs"
-          binary
-          label="Producto Activo"
+    <div class="w-full space-y-4 py-2">
+      <form
+        @submit.prevent="onSubmit"
+        class="grid grid-cols-1 items-start gap-x-4 gap-y-5 sm:grid-cols-2 md:grid-cols-6"
+      >
+        <AppInputText
+          v-model="name"
+          v-bind="nameAttrs"
+          label="Nombre del Producto"
+          placeholder="Ej. Teclado Mecánico"
+          :error-messages="errors.name"
           :disabled="props.modalState.isReadonly"
+          class="md:col-span-6"
         />
-      </div>
 
-      <div class="col-span-2 flex justify-end gap-2 mt-4">
-        <Button
-          label="Cancelar"
-          variant="text"
-          severity="secondary"
-          @click="handleClose"
+        <AppInputText
+          v-model="sku"
+          v-bind="skuAttrs"
+          label="Código SKU"
+          placeholder="Ej. TEC-001"
+          :error-messages="errors.sku"
+          :disabled="props.modalState.isReadonly"
+          class="md:col-span-3"
         />
-        <Button
-          v-if="!props.modalState.isReadonly"
-          type="submit"
-          :label="props.modalState.mode === 'add' ? 'Registrar' : 'Actualizar'"
-          :loading="
-            addMutation.isPending.value || updateMutation.isPending.value
-          "
+
+        <AppInputMoney
+          v-model="price"
+          v-bind="priceAttrs"
+          label="Precio"
+          :error-messages="errors.price"
+          :disabled="props.modalState.isReadonly"
+          class="md:col-span-3"
         />
-      </div>
-    </form>
+
+        <AppSelect
+          v-model="categoryId"
+          v-bind="categoryIdAttrs"
+          label="Categoría"
+          :options="categories ?? []"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Selecciona categoría"
+          :error-messages="errors.category_id"
+          :disabled="props.modalState.isReadonly"
+          class="md:col-span-6"
+        />
+
+        <div class="flex items-center gap-2 md:col-span-6">
+          <AppCheckBox
+            v-model="active"
+            v-bind="activeAttrs"
+            binary
+            label="Producto Activo"
+            :disabled="props.modalState.isReadonly"
+          />
+        </div>
+
+        <div class="mt-4 flex justify-end gap-2 md:col-span-6">
+          <Button
+            label="Cancelar"
+            variant="text"
+            severity="secondary"
+            @click="handleClose"
+          />
+          <Button
+            v-if="!props.modalState.isReadonly"
+            type="submit"
+            :label="props.modalState.mode === 'add' ? 'Registrar' : 'Actualizar'"
+            :loading="
+              addMutation.isPending.value || updateMutation.isPending.value
+            "
+          />
+        </div>
+      </form>
+    </div>
   </AppModal>
 </template>
 ```
@@ -272,8 +287,7 @@ const handleClose = () => {
 Al culminar la creación o edición del formulario:
 
 ```bash
-npm run check:types
-npm run lint
+npm run check        # eslint src tests && vue-tsc -b --noEmit && vitest run
 ```
 
-Asegurar que todas las propiedades del formulario estén estrictamente tipadas y no contengan `any`.
+Agregar o actualizar pruebas unitarias de las reglas Yup en `tests/unit/validation-rules.spec.ts` cuando se modifiquen límites o requeridos, y asegurar que todas las propiedades del formulario estén estrictamente tipadas sin `any`.

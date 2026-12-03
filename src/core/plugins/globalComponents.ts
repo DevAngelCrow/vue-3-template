@@ -1,4 +1,4 @@
-import { App } from 'vue';
+import type { App } from 'vue';
 
 export function registerGlobalComponents(app: App) {
   const components = import.meta.glob<Record<string, { default: unknown }>>(

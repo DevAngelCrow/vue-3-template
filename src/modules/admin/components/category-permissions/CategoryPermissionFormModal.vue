@@ -50,8 +50,8 @@ import { computed, inject } from 'vue';
 import AppModal from '@/core/components/AppModal.vue';
 import { useLoaderStore } from '@/core/store';
 
-import { useCategoryPermission } from '../../composables/useCategoryPermission';
-import { CategoryPermissionForm } from '../../interfaces/category-permissions/category-permission-form.interface';
+import type { useCategoryPermission } from '../../composables/useCategoryPermission';
+import type { CategoryPermissionForm } from '../../interfaces/category-permissions/category-permission-form.interface';
 
 type CategoryPermissionType = ReturnType<typeof useCategoryPermission>;
 
@@ -89,7 +89,8 @@ const onSubMit = handleSubmit(async values => {
     startLoading();
     const form: CategoryPermissionForm = {
       name: values?.name,
-      description: values?.description,
+      description: values?.description ?? '',
+      active: values?.active ?? true,
     };
     let success = false;
     switch (props.modalState.mode) {
@@ -98,7 +99,7 @@ const onSubMit = handleSubmit(async values => {
         break;
       case 'edit':
         form.id = values.id;
-        form.active = values.active;
+        form.active = values.active ?? true;
         success = (await editCategoryPermission(form)) ? true : false;
         break;
       case 'delete':

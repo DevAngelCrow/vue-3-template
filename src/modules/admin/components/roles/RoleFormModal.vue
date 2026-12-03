@@ -44,8 +44,8 @@ import { useLoaderStore } from '@/core/store';
 
 import RoleFormComponent from './RoleForm.vue';
 import RolePermissionDataTable from './RolePermissionDataTable.vue';
-import { RoleForm } from '../../interfaces/role/role.form.interface';
-import { useRole } from '../../composables/useRole';
+import type { RoleForm } from '../../interfaces/role/role.form.interface';
+import type { useRole } from '../../composables/useRole';
 
 type RoleType = ReturnType<typeof useRole>;
 

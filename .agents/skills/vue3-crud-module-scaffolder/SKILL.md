@@ -536,6 +536,14 @@ export const productRoutes: RouteRecordRaw[] = [
 export default productRoutes;
 ```
 
+### Paso 7 (OBLIGATORIO): Tests de Contrato y E2E del Módulo
+
+Un módulo CRUD **no se considera terminado** sin sus pruebas automatizadas (ver `.agents/skills/vue3-testing-and-playwright/SKILL.md` y `.gemini/rules/testing-and-contracts.md`):
+
+1. **Contrato (Vitest)**: registrar cada endpoint del módulo en `tests/contracts/backend-contract.registry.ts` y crear `tests/contracts/<modulo>.contract.spec.ts` cubriendo el 100% de las funciones de `<entidad>.services.ts` (listado paginado con query whitelisted, creación, edición excluyendo campos no permitidos en `Update*Dto`, cambio de estado) y casos negativos (`forbidNonWhitelisted`).
+2. **Unit (Vitest)**: probar reglas Yup específicas (requeridos y longitudes máximas) en `tests/unit/` si se agregan validaciones nuevas.
+3. **E2E (Playwright)**: crear `tests/e2e/<modulo>-crud.spec.ts` usando `fixtures/auth.fixture.ts` y `helpers/contract-mock.ts`, cubriendo listado, filtro, creación, edición y cambio de estado con selectores accesibles (`getByRole`, `getByLabel`, sin `waitForTimeout`).
+
 ---
 
 ## 4. Validación Obligatoria
@@ -543,8 +551,8 @@ export default productRoutes;
 Al concluir la generación de archivos, siempre ejecutar:
 
 ```bash
-npm run check:types
-npm run lint
+npm run check        # eslint src tests && vue-tsc -b --noEmit && vitest run (unit + contratos)
+npm run test:e2e     # Playwright E2E (o npm run check:full para ejecutar ambos)
 ```
 
 Asegurar que no existan tipos `any`, advertencias de ESLint ni uso de colores no semánticos.

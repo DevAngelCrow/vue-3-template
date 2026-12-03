@@ -8,7 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/vue-query';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { loadSessionMenu } from '@/core/services/session.services';
 import { useAlertStore } from '@/core/store';
 import { debounce } from '@/core/utils/debounceFunction';
@@ -18,10 +18,10 @@ import catalogServices from '@/modules/catalogs/Services/catalog.services';
 import { CategoryStatus } from '@/types/global-status.type';
 
 import adminServices from '../services/admin.services';
-import { RoleStatus } from '../interfaces/role/role.status.response.interface';
-import { RoleResponse } from '../interfaces/role/role.response.interface';
-import { RoleForm } from '../interfaces/role/role.form.interface';
-import { CategoryPermissionsResponse } from '../interfaces/role/role.category-permisions.response.interface';
+import type { RoleStatus } from '../interfaces/role/role.status.response.interface';
+import type { RoleResponse } from '../interfaces/role/role.response.interface';
+import type { RoleForm } from '../interfaces/role/role.form.interface';
+import type { CategoryPermissionsResponse } from '../interfaces/role/role.category-permisions.response.interface';
 
 export type FilterRoleType = { filter_name?: string; id_status?: string };
 
@@ -64,7 +64,7 @@ export function useRole() {
         .string()
         .required('La descripción del rol es requerida')
         .min(5, 'La descripción debe tener al menos 5 caracteres')
-        .max(255, 'La descripción debe tener máximo 255 caracteres'),
+        .max(150, 'La descripción debe tener máximo 150 caracteres'),
       status: yup
         .mixed<RoleStatus>()
         .required('El campo del estado del rol es requerido'),
@@ -73,7 +73,7 @@ export function useRole() {
         .string()
         .required('El código del rol es requerido')
         .min(3, 'El código debe tener al menos 3 caracteres')
-        .max(15, 'El código debe tener máximo 10 caracteres'),
+        .max(15, 'El código debe tener máximo 15 caracteres'),
     }),
   });
 
@@ -247,13 +247,12 @@ export function useRole() {
         code_category: CategoryStatus.CODE,
       };
       const response = await catalogServices.getGlobalStatus(filterParams);
-      if (response.statusCode === 200) {
-        if (Array.isArray(response.data)) {
-          return response.data;
-        }
-        if (response.data && Array.isArray(response.data.data)) {
-          return response.data.data;
-        }
+      if (
+        response.statusCode === 200 &&
+        response.data &&
+        Array.isArray(response.data.data)
+      ) {
+        return response.data.data;
       }
       return [];
     },

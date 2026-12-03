@@ -114,9 +114,9 @@
 </template>
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue';
-import { AutoCompleteCompleteEvent } from 'primevue';
+import type { AutoCompleteCompleteEvent } from 'primevue';
 
-import { useAdmin } from '../../composables/useAdmin';
+import type { useAdmin } from '../../composables/useAdmin';
 
 type AdminType = ReturnType<typeof useAdmin>;
 const props = defineProps<{

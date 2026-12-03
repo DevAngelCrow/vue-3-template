@@ -255,7 +255,7 @@ const selectedCategory = ref<string>('ALL');
 const isCategoryDropdownOpen = ref(false);
 
 let lastDocumentClickWasCategory = false;
-let originalHideFn: ((..._args: any[]) => void) | null = null;
+let originalHideFn: ((..._args: unknown[]) => void) | null = null;
 
 const isClickOnCategorySelect = (target: EventTarget | null): boolean => {
   if (!target || !(target instanceof Element)) return false;
@@ -294,7 +294,7 @@ const wrapSelectHide = () => {
   if (!selectRef.value || typeof selectRef.value.hide !== 'function') return;
   if (!originalHideFn) {
     originalHideFn = selectRef.value.hide;
-    selectRef.value.hide = function (...args: any[]) {
+    selectRef.value.hide = function (...args: unknown[]) {
       // Si la interacción actual o el click es en el selector de categoría o sus opciones, NO cerrar el selector de iconos
       if (lastDocumentClickWasCategory || isCategoryDropdownOpen.value) {
         return;

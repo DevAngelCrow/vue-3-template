@@ -13,9 +13,9 @@ import { debounce } from '@/core/utils/debounceFunction';
 import { sanitizedValueInput } from '@/core/utils/inputTextValidations';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
-import { CreateCountry } from '../interfaces/country.create.interface';
-import { UpdateCountry } from '../interfaces/country.update.interface';
-import { CountryResponse } from '../interfaces/country.response.interface';
+import type { CreateCountry } from '../interfaces/country.create.interface';
+import type { UpdateCountry } from '../interfaces/country.update.interface';
+import type { CountryResponse } from '../interfaces/country.response.interface';
 import catalogServices from '../Services/catalog.services';
 
 export type FilterCountryType = {

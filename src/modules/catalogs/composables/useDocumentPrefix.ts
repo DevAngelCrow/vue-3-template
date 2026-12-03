@@ -121,10 +121,7 @@ export function useDocumentPrefix() {
           .required('El nombre de la serie es requerido')
           .min(3, 'Mínimo 3 caracteres')
           .max(100, 'Máximo 100 caracteres'),
-        description: yup
-          .string()
-          .nullable()
-          .max(255, 'Máximo 255 caracteres'),
+        description: yup.string().nullable().max(255, 'Máximo 255 caracteres'),
         entity_target: yup
           .string()
           .required('La tabla o entidad destino es requerida')
@@ -174,7 +171,8 @@ export function useDocumentPrefix() {
   const [active, activeAttrs] = defineField('active');
 
   const livePreview = computed(() => {
-    const p = sanitizeInput(prefix.value || 'DOC', 'alphanumericUpper') || 'DOC';
+    const p =
+      sanitizeInput(prefix.value || 'DOC', 'alphanumericUpper') || 'DOC';
     const sep = separator.value ?? '-';
     const pad = Number(padding.value) || 4;
     const val = (Number(current_value.value) || 0) + 1;
@@ -341,7 +339,7 @@ export function useDocumentPrefix() {
 
   const editMutation = useMutation({
     mutationFn: async (form: DocumentPrefixForm) => {
-      const { id: prefixId, ...body } = form;
+      const { id: prefixId, code: _code, ...body } = form;
       if (!prefixId) {
         throw new Error('ID de serie de documento requerido para actualizar');
       }

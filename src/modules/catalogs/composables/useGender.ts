@@ -1,13 +1,13 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { keepPreviousData, useQuery } from '@tanstack/vue-query';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { debounce } from '@/core/utils/debounceFunction';
 import { sanitizedValueInput } from '@/core/utils/inputTextValidations';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
 import catalogServices from '../Services/catalog.services';
-import { GenderResponse } from '../interfaces/gender/gender.response.interface';
+import type { GenderResponse } from '../interfaces/gender/gender.response.interface';
 
 export const gendersKeys = createQueryKeys<{
   page?: number;

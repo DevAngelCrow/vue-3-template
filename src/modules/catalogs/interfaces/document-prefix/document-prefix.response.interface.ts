@@ -1,4 +1,4 @@
-import { GlobalStatusResponse } from '../global-status/global-status.response.interface';
+import type { GlobalStatusResponse } from '../global-status/global-status.response.interface';
 
 export interface DocumentPrefixResponse {
   id: string;

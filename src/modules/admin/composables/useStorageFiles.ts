@@ -9,15 +9,15 @@ import { useForm } from 'vee-validate';
 import * as yup from 'yup';
 
 import { API_BASE_URL } from '@/core/config/axios';
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { useAlertStore } from '@/core/store';
 import { FormatDate } from '@/core/utils/dates';
 import { debounce } from '@/core/utils/debounceFunction';
 import { createQueryKeys } from '@/core/utils/queryKeys';
-import { PrimeVueFile } from '@/types/PrimeVueFile';
+import type { PrimeVueFile } from '@/types/PrimeVueFile';
 
-import { ProviderStorageResponse } from '../interfaces/storage/provider-storage.interface';
-import { StorageFileResponse } from '../interfaces/storage/storage-file.interface';
+import type { ProviderStorageResponse } from '../interfaces/storage/provider-storage.interface';
+import type { StorageFileResponse } from '../interfaces/storage/storage-file.interface';
 import adminServices from '../services/admin.services';
 
 export type FilterStorageFilesType = {

@@ -68,8 +68,8 @@ const {
 
 const emit = defineEmits(['pageUpdate', 'perPageUpdate']);
 
-const getNestedValue = <T extends Record<string, any>>(
-  object: T,
+const getNestedValue = <TRow extends object>(
+  object: TRow,
   path: string,
 ): unknown => {
   return path.split('.').reduce<unknown>((currentObject, propertyKey) => {
@@ -78,7 +78,7 @@ const getNestedValue = <T extends Record<string, any>>(
       typeof currentObject === 'object' &&
       propertyKey in currentObject
     ) {
-      return (currentObject as Record<string, any>)[propertyKey];
+      return Reflect.get(currentObject, propertyKey);
     }
     return null;
   }, object);

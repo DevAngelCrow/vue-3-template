@@ -60,7 +60,7 @@
 import { inject } from 'vue';
 import { Button } from 'primevue';
 
-import { useAuth } from '../composables/useAuth';
+import type { useAuth } from '../composables/useAuth';
 import { useEmailChange } from '../composables/useEmailChange';
 import ChangeEmailModal from './ChangeEmailModal.vue';
 

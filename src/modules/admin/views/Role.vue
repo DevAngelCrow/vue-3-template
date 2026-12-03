@@ -125,7 +125,7 @@ import { useRouter } from 'vue-router';
 import AppSelect from '@/core/components/AppSelect.vue';
 
 import { useRole } from '../composables/useRole';
-import { RoleResponse } from '../interfaces/role/role.response.interface';
+import type { RoleResponse } from '../interfaces/role/role.response.interface';
 import RoleFormModal from '../components/roles/RoleFormModal.vue';
 
 const roleInstance = useRole();

@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia';
-import { jwtDecode, JwtPayload } from 'jwt-decode';
+import type { JwtPayload } from 'jwt-decode';
+import { jwtDecode } from 'jwt-decode';
 
-import {
+import type {
   UserStateStore,
   Token,
   Menu,

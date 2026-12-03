@@ -121,7 +121,7 @@
 import { computed, provide, reactive, ref } from 'vue';
 import { Button } from 'primevue';
 
-import { PermissionsResponse } from '../interfaces/permissions/permissions.response.interface';
+import type { PermissionsResponse } from '../interfaces/permissions/permissions.response.interface';
 import { useCategoryPermission } from '../composables/useCategoryPermission';
 import CategoryPermissionFormModal from '../components/category-permissions/CategoryPermissionFormModal.vue';
 

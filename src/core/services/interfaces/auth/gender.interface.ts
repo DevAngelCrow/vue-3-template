@@ -1,6 +1,4 @@
 export interface Gender {
-  id: string;
+  id?: string;
   name: string;
-  description: string;
-  active: boolean;
 }

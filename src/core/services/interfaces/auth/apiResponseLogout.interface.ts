@@ -1,6 +1,3 @@
-export interface ApiResponseLogout {
-  data: {
-    message: string;
-    statusCode: number;
-  };
-}
+import type { ApiPostResponse } from '../../apiPostResponse.interface';
+
+export type ApiResponseLogout = ApiPostResponse<null>;

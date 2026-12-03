@@ -25,6 +25,7 @@
 - **Estado Global de Cliente**: `pinia` 3.x (`useAlertStore`, `useAuthStore`, `useLoaderStore`, `useLayoutStore`).
 - **Cliente HTTP**: Instancia centralizada `httpClient` sobre Axios (`@/core/utils/httpClient`).
 - **Enrutamiento**: `vue-router` 4.x con guards de autenticación y permisos dinámicos.
+- **Testing**: `vitest` + `@vitest/ui` + `happy-dom` + `@vue/test-utils` (unit y contratos de API) y `@playwright/test` (E2E en Chromium, modos `--ui` / `--headed`, reportes HTML y traces).
 
 ---
 
@@ -59,6 +60,8 @@ src/
 │
 ├── types/                 # Shims y declaraciones ambientales de tipos (.d.ts)
 └── views/                 # Vistas estáticas o generales (Dashboard, Landing, NotFound)
+
+tests/                     # unit/ y contracts/ (Vitest) + e2e/ (Playwright); ver sección 11
 ```
 
 ### Reglas de Organización:
@@ -295,8 +298,8 @@ export function useMiEntidad() {
     v-model="filter.filter_name"
     @keydown.enter="debouncedFindMiEntidad"
   />
-  <button @click="debouncedFindMiEntidad">Buscar</button>
-  <button outlined @click="debouncedCleanSearch" label="Limpiar" />
+  <Button label="Buscar" @click="debouncedFindMiEntidad" />
+  <Button label="Limpiar" outlined @click="debouncedCleanSearch" />
   ```
 
 ---
@@ -353,7 +356,9 @@ Al implementar cualquier característica, refactorización o corrección:
      npm run build
      ```
 4. **Formato**:
-   - Mantener consistencia ejecutando `npm run format` si se requiere formateo con Prettier.
+   - Mantener consistencia ejecutando `npm run format` si se requiere formateo con Prettier (`npm run format:check` para solo verificar).
+5. **Pruebas y Quality Gate**:
+   - Ejecutar `npm run check` (`eslint src tests && vue-tsc -b --noEmit && vitest run`) antes de entregar cualquier cambio, y `npm run check:full` (`check && test:e2e`) cuando se toquen flujos de usuario o servicios (ver sección 11).
 
 ---
 
@@ -434,3 +439,62 @@ Al implementar cualquier característica, refactorización o corrección:
      - Si el servicio retorna `ApiResponseGeneric<T>` (estructura envuelta): `response.data?.data?.total_items || 0`.
      - Si el servicio retorna DTO paginado directo: `response.data?.total_items || 0`.
    - **Bajo ninguna circunstancia** utilizar `(response.data as any)` ni cast laxos para acceder a propiedades de paginación.
+
+---
+
+## 11. Testing Automatizado (Vitest + Playwright) y Verificación de Contratos API
+
+> `hexagonal_template_nestjs` es la **fuente de verdad** del contrato HTTP. Todo servicio, composable, interfaz o esquema Yup que interactúe con el backend debe contar con pruebas automatizadas que **fallen** si se desvía del contrato real. Reglas operativas detalladas: `.gemini/rules/testing-and-contracts.md` y skills `.agents/skills/vue3-testing-and-playwright/SKILL.md` y `.agents/skills/fullstack-contract-sync/SKILL.md`.
+
+### 11.1 Estructura de Pruebas (`tests/`)
+
+```text
+tests/
+├── setup/vitest.setup.ts              # Pinia activa, stub de crypto.randomUUID y limpieza de storage
+├── unit/*.spec.ts                     # Vitest (happy-dom): utilidades, stores Pinia, RBAC, Yup, httpClient
+├── contracts/
+│   ├── backend-contract.registry.ts   # Registro declarativo derivado de hexagonal_template_nestjs
+│   └── *.contract.spec.ts             # Vitest: cobertura al 100% de los endpoints de cada *.services.ts
+└── e2e/
+    ├── helpers/contract-mock.ts       # page.route('**/api/v1/**') estricto (valida y responde sobres reales)
+    ├── fixtures/auth.fixture.ts       # Sesión autenticada con menú RBAC realista
+    └── *.spec.ts                      # Playwright (Chromium): flujos críticos
+```
+
+### 11.2 Pirámide de Pruebas Obligatoria por Módulo Nuevo o Modificado
+
+1. **Unit (Vitest, `tests/unit/`)**: toda utilidad, store Pinia, regla de validación Yup, permiso de ruta o interceptor nuevo/modificado.
+2. **Contrato (Vitest, `tests/contracts/`)**: **cada** función de `*.services.ts` nueva o modificada debe estar registrada en `backend-contract.registry.ts` y verificada en `*.contract.spec.ts` (path, verbo, query params, body y sobre de respuesta). Un endpoint sin test de contrato invalida la entrega.
+3. **E2E (Playwright, `tests/e2e/`)**: todo flujo crítico (autenticación, RBAC, perfil/sesiones, CRUD principal de un módulo nuevo) debe contar con un spec ejecutable en navegador real.
+
+### 11.3 Contrato con `ValidationPipe({ forbidNonWhitelisted: true })`
+
+- El backend rechaza con `400 Bad Request` **cualquier** query param o propiedad del body no declarada en el DTO. **Prohibido** enviar campos extra (ej. `filter_name` en lugar de `name`, `show`/`required_auth` en `GET security/routes`, `code` en `PUT catalogs/document-prefixes/:id`).
+- Los filtros de UI (`filter_name`, `status`) son estado local; el servicio/composable debe mapearlos a los nombres exactos del `Get*QueryDto` antes de llamar a `httpClient`.
+- Los esquemas Yup deben reflejar exactamente `class-validator` (campos requeridos, `@MaxLength`/`@MinLength`, `@IsBoolean`, regex de contraseña `8..150` con mayúscula, minúscula, dígito y símbolo).
+- Paths sin slash inicial ni final (`'security/routes'`, no `'/security/routes/'`); prefijos `RouterModule` únicamente en `catalogs/`, `storage/` y `audit/` (IAM no tiene prefijo).
+- Sobres tipados 1:1: `SuccessResponseDto<T>`, `HttpPaginatedResponseDto<T>` (`data.data[]`, `total_items`, `total_page`, `current_page`, `per_page`) y `HttpCursorPaginatedResponseDto<T>` (`next_cursor`). `ErrorResponse.message` es `string | string[]`.
+- **Prohibido** modificar `hexagonal_template_nestjs` para acomodar un desajuste del frontend sin autorización explícita del usuario.
+
+### 11.4 Reglas de Playwright (Anti-Flakiness)
+
+1. **Selectores accesibles y estables**, en orden de prioridad: `getByRole` → `getByLabel` → `getByText` → `data-testid` semántico. Prohibidos selectores CSS/XPath frágiles.
+2. **Prohibido `page.waitForTimeout()`** o esperas fijas. Usar aserciones web-first (`await expect(locator).toBeVisible()`), `page.waitForResponse()` o `expect.poll()`.
+3. **Red determinista**: por defecto toda petición `**/api/v1/**` pasa por `tests/e2e/helpers/contract-mock.ts`, que valida el request saliente y responde con sobres reales. Prohibido usar `page.route()` ad hoc que devuelva JSON sin validar contrato.
+4. **Modo backend real (opcional)**: `PLAYWRIGHT_USE_REAL_API=true` (con `PLAYWRIGHT_API_URL`, `PLAYWRIGHT_TEST_USER`, `PLAYWRIGHT_TEST_PASSWORD`). Los specs deben funcionar en ambos modos sin credenciales versionadas.
+5. Tests independientes entre sí; reutilizar `tests/e2e/fixtures/auth.fixture.ts` para el estado autenticado.
+
+### 11.5 Comandos Obligatorios de Quality Gate
+
+```bash
+npm run check        # eslint src tests && vue-tsc -b --noEmit && vitest run (unit + contratos)
+npm run test:e2e     # Playwright headless en Chromium (modo determinista estricto)
+npm run check:full   # npm run check && npm run test:e2e
+npm run test:e2e:ui  # Modo visual interactivo de Playwright para depurar
+```
+
+- Prohibido entregar código con tests fallidos u omitidos (`.skip`, `.only`). Todo archivo en `tests/` cumple la regla de **cero `any`** e `import type`.
+
+### 11.6 Agente Verificador
+
+- Para auditorías independientes de contratos y gates de calidad usar `.agents/agents/qa-contract-verifier.md` (modo lectura por defecto, sin modificar código productivo salvo delegación explícita).

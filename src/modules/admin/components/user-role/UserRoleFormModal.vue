@@ -39,7 +39,7 @@ import { computed, inject, ref } from 'vue';
 
 import { useLoaderStore } from '@/core/store';
 
-import { useUserRole } from '../../composables/useUserRole';
+import type { useUserRole } from '../../composables/useUserRole';
 import UserRoleRoleDataTable from './UserRoleRoleDataTable.vue';
 
 type UserRoleType = ReturnType<typeof useUserRole>;

@@ -221,14 +221,15 @@
 import { computed, ref } from 'vue';
 import { Button } from 'primevue';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import AppTitle from '@/core/components/AppTitle.vue';
 import AppModal from '@/core/components/AppModal.vue';
 import { useLoaderStore } from '@/core/store';
 
 import { useCountries } from '../../composables/useCountries';
-import { CreateCountry } from '../../interfaces/country.create.interface';
-import { UpdateCountry } from '../../interfaces/country.update.interface';
+import type { CreateCountry } from '../../interfaces/country.create.interface';
+import type { CountryResponse } from '../../interfaces/country.response.interface';
+import type { UpdateCountry } from '../../interfaces/country.update.interface';
 const showModal = ref<boolean>(false);
 const isMode = ref<boolean>(false);
 const isDetailsMode = ref<boolean>(false);
@@ -239,7 +240,10 @@ const idCountry = ref<string>();
 /** Zona de Variables */
 const storeLoader = useLoaderStore();
 const { startLoading, finishLoading } = storeLoader;
-const openModal = (type: 'create' | 'edit' | 'details', country?: any) => {
+const openModal = (
+  type: 'create' | 'edit' | 'details',
+  country?: CountryResponse,
+) => {
   // Resetear todos los estados
   isMode.value = false;
   isDetailsMode.value = false;
@@ -249,7 +253,7 @@ const openModal = (type: 'create' | 'edit' | 'details', country?: any) => {
     // Limpiar los campos del formulario
     resetForm();
     phone_mask.value = '9999-9999';
-  } else if (type === 'edit') {
+  } else if (type === 'edit' && country) {
     isMode.value = true;
     // Rellena con los datos del país a editar
     editingCountryId.value = country.id;
@@ -259,7 +263,7 @@ const openModal = (type: 'create' | 'edit' | 'details', country?: any) => {
     iso2.value = country.iso2 || '';
     phone_code.value = country.phone_code || '';
     phone_mask.value = country.phone_mask || '9999-9999';
-  } else if (type === 'details') {
+  } else if (type === 'details' && country) {
     isDetailsMode.value = true;
     // Rellena con los datos del país a ver
     name.value = country.name || '';
@@ -273,8 +277,8 @@ const openModal = (type: 'create' | 'edit' | 'details', country?: any) => {
   showModal.value = true;
 };
 
-const openModalEstado = (type: 'changeStatus', country?: any) => {
-  if (type === 'changeStatus') {
+const openModalEstado = (type: 'changeStatus', country?: CountryResponse) => {
+  if (type === 'changeStatus' && country) {
     idCountry.value = country.id;
   }
   showModalCambioStatus.value = true;

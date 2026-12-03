@@ -58,20 +58,21 @@ export const emailFormat = (
 
 export const passwordValidation = (
   minLength: number = 8,
-  messageMinLength: string = `La contrasena debe tener al menos ${minLength} caracteres.`,
-  messageRequired: string = `La contrasena es obligatoria`,
+  messageMinLength: string = `La contraseña debe tener al menos ${minLength} caracteres.`,
+  messageRequired: string = 'La contraseña es obligatoria',
 ) =>
   yup
     .string()
     .min(minLength, messageMinLength)
+    .max(150, 'La contraseña no puede tener más de 150 caracteres.')
     .required(messageRequired)
     .matches(
-      /^(?=.*[A-Za-z])(?=.*\d)/,
-      'La contraseña debe contener al menos una letra y un número.',
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/,
+      'La contraseña debe incluir al menos una mayúscula, una minúscula, un número y un carácter especial.',
     )
     .test(
       'no-emojis',
-      'no se permite emojis en la contraseña',
+      'No se permiten emojis en la contraseña',
       value =>
         !value ||
         !/(\p{Emoji_Presentation}|\p{Extended_Pictographic})/gu.test(value),

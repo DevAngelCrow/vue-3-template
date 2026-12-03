@@ -1,27 +1,31 @@
-import { ApiResponseGeneric } from '@/core/services/interfaces/apiResponseGeneric.interface';
+import type { ApiPostResponse } from '@/core/services/apiPostResponse.interface';
+import type { ApiCursorResponseGeneric } from '@/core/services/interfaces/apiCursorResponseGeneric.interface';
+import type { ApiResponseGeneric } from '@/core/services/interfaces/apiResponseGeneric.interface';
+import type paramsGeneric from '@/core/services/interfaces/params.generic.interface';
+import type { paginateParams } from '@/core/services/interfaces/params.paginate.interface';
 import { httpClient } from '@/core/utils/httpClient';
-import { paginateParams } from '@/core/services/interfaces/params.paginate.interface';
-import { ApiPostResponse } from '@/core/services/apiPostResponse.interface';
-import paramsGeneric from '@/core/services/interfaces/params.generic.interface';
 
-import { CountryResponse } from '../interfaces/country.response.interface';
-import { CreateCountry } from '../interfaces/country.create.interface';
-import { UpdateCountry } from '../interfaces/country.update.interface';
-import { GlobalStatusResponse } from '../interfaces/global-status/global-status.response.interface';
-import { GlobalStatusForm } from '../interfaces/global-status/global-status.form.interface';
-import { CategoryStatusResponse } from '../interfaces/category-status/category-status.response.interface';
-import { CategoryStatusForm } from '../interfaces/category-status/category-status.form.interface';
-import { DocumentTypeResponse } from '../interfaces/document-type/document-type.response.interface';
-import { DocumentTypeForm } from '../interfaces/document-type/document-type.form.interface';
-import { GenderResponse } from '../interfaces/gender/gender.response.interface';
-import { GeographicDivisionTypeResponse } from '../interfaces/geographic-division-type/geographic-division-type.response.interface';
-import { GeographicDivisionTypeForm } from '../interfaces/geographic-division-type/geographic-division-type.form.interface';
-import { GeographicDivisionResponse } from '../interfaces/geographic-division/geographic-division.response.interface';
-import { GeographicDivisionForm } from '../interfaces/geographic-division/geographic-division.form.interface';
+import type { CategoryStatusForm } from '../interfaces/category-status/category-status.form.interface';
+import type { CategoryStatusResponse } from '../interfaces/category-status/category-status.response.interface';
+import type { CreateCountry } from '../interfaces/country.create.interface';
+import type { CountryResponse } from '../interfaces/country.response.interface';
+import type { UpdateCountry } from '../interfaces/country.update.interface';
+import type {
+  DocumentPrefixForm,
+  UpdateDocumentPrefixPayload,
+} from '../interfaces/document-prefix/document-prefix.form.interface';
 import type { DocumentPrefixResponse } from '../interfaces/document-prefix/document-prefix.response.interface';
-import type { DocumentPrefixForm } from '../interfaces/document-prefix/document-prefix.form.interface';
+import type { DocumentTypeForm } from '../interfaces/document-type/document-type.form.interface';
+import type { DocumentTypeResponse } from '../interfaces/document-type/document-type.response.interface';
+import type { GenderResponse } from '../interfaces/gender/gender.response.interface';
+import type { GeographicDivisionTypeForm } from '../interfaces/geographic-division-type/geographic-division-type.form.interface';
+import type { GeographicDivisionTypeResponse } from '../interfaces/geographic-division-type/geographic-division-type.response.interface';
+import type { GeographicDivisionForm } from '../interfaces/geographic-division/geographic-division.form.interface';
+import type { GeographicDivisionResponse } from '../interfaces/geographic-division/geographic-division.response.interface';
+import type { GlobalStatusForm } from '../interfaces/global-status/global-status.form.interface';
+import type { GlobalStatusResponse } from '../interfaces/global-status/global-status.response.interface';
 
-interface paramsFilter extends paginateParams {
+export interface CatalogFilterParams extends paginateParams {
   active?: boolean;
   filter_name?: string | null;
   filter?: string | null;
@@ -42,38 +46,47 @@ const getAllCountries = async (
 };
 
 const createCountries = async (data: CreateCountry) => {
-  const response = await httpClient.post('catalogs/countries', data);
+  const response = await httpClient.post<ApiPostResponse<null>>(
+    'catalogs/countries',
+    data,
+  );
   return response;
 };
 
 const updateCountries = async (id: string, data: UpdateCountry) => {
-  const response = await httpClient.put(`catalogs/countries/${id}`, data);
+  const response = await httpClient.put<ApiPostResponse<null>>(
+    `catalogs/countries/${id}`,
+    data,
+  );
   return response;
 };
+
 const changeStatusCountry = async (id: string) => {
-  const response = await httpClient.patch(`catalogs/countries/${id}`);
+  const response = await httpClient.patch<ApiPostResponse<null>>(
+    `catalogs/countries/${id}`,
+  );
   return response;
 };
 
 const getGlobalStatus = async (
-  params?: paginateParams | paramsFilter,
+  params?: paginateParams | CatalogFilterParams,
 ): Promise<ApiResponseGeneric<GlobalStatusResponse>> => {
   const response = await httpClient.get<
     ApiResponseGeneric<GlobalStatusResponse>
-  >('catalogs/global-statuses/', params);
+  >('catalogs/global-statuses', params);
   return response.data;
 };
 
 const postGlobalStatus = async (data: GlobalStatusForm) => {
-  const response = await httpClient.post<ApiPostResponse>(
-    'catalogs/global-statuses/',
+  const response = await httpClient.post<ApiPostResponse<null>>(
+    'catalogs/global-statuses',
     data,
   );
   return response;
 };
 
 const putGlobalStatus = async (id: string, data: GlobalStatusForm) => {
-  const response = await httpClient.put<ApiPostResponse>(
+  const response = await httpClient.put<ApiPostResponse<null>>(
     `catalogs/global-statuses/${id}`,
     data,
   );
@@ -81,7 +94,7 @@ const putGlobalStatus = async (id: string, data: GlobalStatusForm) => {
 };
 
 const toggleGlobalStatus = async (id: string) => {
-  const response = await httpClient.patch<ApiPostResponse>(
+  const response = await httpClient.patch<ApiPostResponse<null>>(
     `catalogs/global-statuses/${id}`,
   );
 
@@ -98,7 +111,7 @@ const getAllCategoryStatuses = async (
 };
 
 const postCategoryStatus = async (data: CategoryStatusForm) => {
-  const response = await httpClient.post<ApiPostResponse>(
+  const response = await httpClient.post<ApiPostResponse<null>>(
     'catalogs/categories-status',
     data,
   );
@@ -106,7 +119,7 @@ const postCategoryStatus = async (data: CategoryStatusForm) => {
 };
 
 const putCategoryStatus = async (id: string, data: CategoryStatusForm) => {
-  const response = await httpClient.put<ApiPostResponse>(
+  const response = await httpClient.put<ApiPostResponse<null>>(
     `catalogs/categories-status/${id}`,
     data,
   );
@@ -114,13 +127,14 @@ const putCategoryStatus = async (id: string, data: CategoryStatusForm) => {
 };
 
 const patchCategoryStatus = async (id: string) => {
-  const response = await httpClient.patch<ApiPostResponse>(
+  const response = await httpClient.patch<ApiPostResponse<null>>(
     `catalogs/categories-status/${id}`,
   );
   return response;
 };
+
 const getDocumentTypes = async (
-  params?: paginateParams | paramsFilter,
+  params?: paginateParams | CatalogFilterParams,
 ): Promise<ApiResponseGeneric<DocumentTypeResponse>> => {
   const response = await httpClient.get<
     ApiResponseGeneric<DocumentTypeResponse>
@@ -129,7 +143,7 @@ const getDocumentTypes = async (
 };
 
 const postDocumentType = async (data: DocumentTypeForm) => {
-  const response = await httpClient.post<ApiPostResponse>(
+  const response = await httpClient.post<ApiPostResponse<null>>(
     'profile/document-types',
     data,
   );
@@ -137,7 +151,7 @@ const postDocumentType = async (data: DocumentTypeForm) => {
 };
 
 const putDocumentType = async (id: string, data: DocumentTypeForm) => {
-  const response = await httpClient.put<ApiPostResponse>(
+  const response = await httpClient.put<ApiPostResponse<null>>(
     `profile/document-types/${id}`,
     data,
   );
@@ -145,14 +159,14 @@ const putDocumentType = async (id: string, data: DocumentTypeForm) => {
 };
 
 const toggleDocumentType = async (id: string) => {
-  const response = await httpClient.patch<ApiPostResponse>(
+  const response = await httpClient.patch<ApiPostResponse<null>>(
     `profile/document-types/${id}`,
   );
   return response;
 };
 
 const getGenders = async (
-  params?: paginateParams | paramsFilter,
+  params?: paginateParams | CatalogFilterParams,
 ): Promise<ApiResponseGeneric<GenderResponse>> => {
   const response = await httpClient.get<ApiResponseGeneric<GenderResponse>>(
     'catalogs/genders',
@@ -161,7 +175,7 @@ const getGenders = async (
   return response.data;
 };
 
-interface GeographicDivisionTypeParams {
+export interface GeographicDivisionTypeParams {
   page?: number;
   per_page?: number;
   filter?: string | null;
@@ -194,7 +208,7 @@ const getGeographicDivisionTypeById = async (
 };
 
 const postGeographicDivisionType = async (data: GeographicDivisionTypeForm) => {
-  const response = await httpClient.post<ApiPostResponse>(
+  const response = await httpClient.post<ApiPostResponse<null>>(
     'catalogs/geographic-division-types',
     data,
   );
@@ -205,7 +219,7 @@ const putGeographicDivisionType = async (
   id: string,
   data: GeographicDivisionTypeForm,
 ) => {
-  const response = await httpClient.put<ApiPostResponse>(
+  const response = await httpClient.put<ApiPostResponse<null>>(
     `catalogs/geographic-division-types/${id}`,
     data,
   );
@@ -213,13 +227,13 @@ const putGeographicDivisionType = async (
 };
 
 const patchGeographicDivisionType = async (id: string) => {
-  const response = await httpClient.patch<ApiPostResponse>(
+  const response = await httpClient.patch<ApiPostResponse<null>>(
     `catalogs/geographic-division-types/${id}`,
   );
   return response;
 };
 
-interface GeographicDivisionParams {
+export interface GeographicDivisionParams {
   page?: number;
   per_page?: number;
   filter?: string | null;
@@ -228,6 +242,7 @@ interface GeographicDivisionParams {
   id_parent?: string | null;
   id_type?: string | null;
   limit?: number;
+  cursor?: string;
 }
 
 const getAllGeographicDivisions = async (
@@ -241,9 +256,9 @@ const getAllGeographicDivisions = async (
 
 const getAllGeographicDivisionsCursor = async (
   params?: GeographicDivisionParams,
-): Promise<ApiResponseGeneric<GeographicDivisionResponse>> => {
+): Promise<ApiCursorResponseGeneric<GeographicDivisionResponse>> => {
   const response = await httpClient.get<
-    ApiResponseGeneric<GeographicDivisionResponse>
+    ApiCursorResponseGeneric<GeographicDivisionResponse>
   >('catalogs/geographic-divisions/cursor', params);
   return response.data;
 };
@@ -264,7 +279,7 @@ const getGeographicDivisionById = async (
 };
 
 const postGeographicDivision = async (data: GeographicDivisionForm) => {
-  const response = await httpClient.post<ApiPostResponse>(
+  const response = await httpClient.post<ApiPostResponse<null>>(
     'catalogs/geographic-divisions',
     data,
   );
@@ -275,7 +290,7 @@ const putGeographicDivision = async (
   id: string,
   data: GeographicDivisionForm,
 ) => {
-  const response = await httpClient.put<ApiPostResponse>(
+  const response = await httpClient.put<ApiPostResponse<null>>(
     `catalogs/geographic-divisions/${id}`,
     data,
   );
@@ -283,7 +298,7 @@ const putGeographicDivision = async (
 };
 
 const patchGeographicDivision = async (id: string) => {
-  const response = await httpClient.patch<ApiPostResponse>(
+  const response = await httpClient.patch<ApiPostResponse<null>>(
     `catalogs/geographic-divisions/${id}`,
   );
   return response;
@@ -314,7 +329,7 @@ const postDocumentPrefix = async (data: DocumentPrefixForm) => {
 
 const putDocumentPrefix = async (
   id: string,
-  data: Partial<DocumentPrefixForm>,
+  data: UpdateDocumentPrefixPayload,
 ) => {
   const response = await httpClient.put<
     ApiPostResponse<DocumentPrefixResponse>

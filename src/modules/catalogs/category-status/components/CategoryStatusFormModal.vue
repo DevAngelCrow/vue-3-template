@@ -60,8 +60,8 @@ import { computed, inject } from 'vue';
 import AppModal from '@/core/components/AppModal.vue';
 import { useLoaderStore } from '@/core/store';
 
-import { useCategoryStatus } from '../../composables/useCategoryStatus';
-import { CategoryStatusForm } from '../../interfaces/category-status/category-status.form.interface';
+import type { useCategoryStatus } from '../../composables/useCategoryStatus';
+import type { CategoryStatusForm } from '../../interfaces/category-status/category-status.form.interface';
 
 type CategoryStatusType = ReturnType<typeof useCategoryStatus>;
 
@@ -101,7 +101,8 @@ const onSubMit = handleSubmit(async values => {
     const form: CategoryStatusForm = {
       name: values?.name,
       code: values?.code,
-      description: values?.description,
+      description: values?.description ?? '',
+      active: values?.active ?? true,
     };
     let success = false;
     switch (props.modalState.mode) {
@@ -110,7 +111,7 @@ const onSubMit = handleSubmit(async values => {
         break;
       case 'edit':
         form.id = values.id;
-        form.active = values.active;
+        form.active = values.active ?? true;
         success = !!(await editCategoryStatus(form));
         break;
       case 'delete':

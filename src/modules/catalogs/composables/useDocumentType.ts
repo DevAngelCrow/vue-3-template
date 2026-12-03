@@ -8,15 +8,15 @@ import {
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { useAlertStore } from '@/core/store';
 import { debounce } from '@/core/utils/debounceFunction';
 import { sanitizedValueInput } from '@/core/utils/inputTextValidations';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
 import catalogServices from '../Services/catalog.services';
-import { DocumentTypeResponse } from '../interfaces/document-type/document-type.response.interface';
-import { DocumentTypeForm } from '../interfaces/document-type/document-type.form.interface';
+import type { DocumentTypeResponse } from '../interfaces/document-type/document-type.response.interface';
+import type { DocumentTypeForm } from '../interfaces/document-type/document-type.form.interface';
 
 export type FilterDocumentType = {
   filter_name?: string;

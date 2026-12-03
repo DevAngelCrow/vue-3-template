@@ -1,4 +1,4 @@
-import { RoleStatus } from './role.status.response.interface';
+import type { RoleStatus } from './role.status.response.interface';
 
 export interface RoleResponse {
   id: string;

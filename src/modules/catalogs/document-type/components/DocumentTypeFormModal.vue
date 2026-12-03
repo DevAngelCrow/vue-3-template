@@ -57,8 +57,8 @@ import { computed, inject } from 'vue';
 import AppModal from '@/core/components/AppModal.vue';
 import { useLoaderStore } from '@/core/store';
 
-import { useDocumentType } from '../../composables/useDocumentType';
-import { DocumentTypeForm } from '../../interfaces/document-type/document-type.form.interface';
+import type { useDocumentType } from '../../composables/useDocumentType';
+import type { DocumentTypeForm } from '../../interfaces/document-type/document-type.form.interface';
 
 type DocumentTypeType = ReturnType<typeof useDocumentType>;
 

@@ -53,7 +53,7 @@ import { inject } from 'vue';
 
 import AppModal from '@/core/components/AppModal.vue';
 
-import { useStorageFiles } from '../../composables/useStorageFiles';
+import type { useStorageFiles } from '../../composables/useStorageFiles';
 
 type StorageFilesType = ReturnType<typeof useStorageFiles>;
 

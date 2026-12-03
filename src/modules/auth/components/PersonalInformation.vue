@@ -108,12 +108,12 @@
 </template>
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue';
-import { AutoCompleteCompleteEvent } from 'primevue';
+import type { AutoCompleteCompleteEvent } from 'primevue';
 import dayjs from 'dayjs';
 
-import { Country } from '@/core/services/interfaces/auth/country.interface';
+import type { Country } from '@/core/services/interfaces/auth/country.interface';
 
-import { useAuth } from '../composables/useAuth';
+import type { useAuth } from '../composables/useAuth';
 
 type useAuthType = ReturnType<typeof useAuth>;
 const useAuthInstance = inject<useAuthType>('useAuthInstance')!;

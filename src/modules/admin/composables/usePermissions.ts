@@ -8,7 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/vue-query';
 
-import { TableHeaders } from '@/core/interfaces';
+import type { TableHeaders } from '@/core/interfaces';
 import { loadSessionMenu } from '@/core/services/session.services';
 import { useAlertStore } from '@/core/store';
 import { debounce } from '@/core/utils/debounceFunction';
@@ -16,10 +16,10 @@ import { sanitizedValueInput } from '@/core/utils/inputTextValidations';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 
 import adminServices from '../services/admin.services';
-import { PermissionsResponse } from '../interfaces/permissions/permissions.response.interface';
-import { PermissionsCategory } from '../interfaces/permissions/permission.category.interface';
-import { CategoryPermissionsResponse } from '../interfaces/category-permissions/category-permissions-response.interface';
-import { PermissionForm } from '../interfaces/permissions/permission.form.interface';
+import type { PermissionsResponse } from '../interfaces/permissions/permissions.response.interface';
+import type { PermissionsCategory } from '../interfaces/permissions/permission.category.interface';
+import type { CategoryPermissionsResponse } from '../interfaces/category-permissions/category-permissions-response.interface';
+import type { PermissionForm } from '../interfaces/permissions/permission.form.interface';
 
 export type FilterPermissionType = {
   filter_name?: string;
@@ -58,13 +58,13 @@ export function usePermission() {
         .max(150, 'El nombre debe tener máximo 150 caracteres'),
       description: yup
         .string()
+        .required('La descripción del permiso es requerida')
         .min(5, 'La descripción debe tener al menos 5 caracteres')
-        .max(150, 'La descripción debe tener máximo 150 caracteres')
-        .nullable(),
+        .max(150, 'La descripción debe tener máximo 150 caracteres'),
       category: yup
         .mixed<PermissionsCategory>()
         .required('El campo de la categoría del permiso es requerido'),
-      active: yup.boolean(),
+      active: yup.boolean().default(true),
     }),
   });
 
