@@ -95,8 +95,7 @@ const samplePrefix = {
 
 describe('Catalogs API contracts (100% service coverage + P0/P2 regressions)', () => {
   let originalAdapter:
-    | AxiosAdapter
-    | typeof httpClient.instance.defaults.adapter;
+    AxiosAdapter | typeof httpClient.instance.defaults.adapter;
   let calls: CapturedCall[];
 
   beforeEach(() => {
@@ -160,11 +159,20 @@ describe('Catalogs API contracts (100% service coverage + P0/P2 regressions)', (
       }
     });
 
-    await catalogServices.getAllCountries({
+    const countriesRes = await catalogServices.getAllCountries({
       page: 1,
       per_page: 10,
       filter_name: 'El',
       status: true,
+    });
+    expect(countriesRes.data).toEqual([]);
+    expect(countriesRes.meta).toEqual({
+      current_page: 1,
+      per_page: 20,
+      total_items: 0,
+      total_pages: 0,
+      has_next_page: false,
+      has_previous_page: false,
     });
     await catalogServices.createCountries({
       name: 'El Salvador',
@@ -290,7 +298,12 @@ describe('Catalogs API contracts (100% service coverage + P0/P2 regressions)', (
       active: true,
       id_country: 'c-1',
     });
-    expect(cursorRes.data.next_cursor).toBe('cursor-next-1');
+    expect(cursorRes.data).toEqual([]);
+    expect(cursorRes.meta).toEqual({
+      next_cursor: 'cursor-next-1',
+      limit: 20,
+      has_next_page: true,
+    });
 
     await catalogServices.getGeographicDivisionById('gd-1');
     await catalogServices.postGeographicDivision({

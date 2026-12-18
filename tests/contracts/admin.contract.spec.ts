@@ -78,8 +78,7 @@ const createAdapter = (
 
 describe('Admin / IAM API contracts (100% service coverage + P0 regressions)', () => {
   let originalAdapter:
-    | AxiosAdapter
-    | typeof httpClient.instance.defaults.adapter;
+    AxiosAdapter | typeof httpClient.instance.defaults.adapter;
   let calls: CapturedCall[];
 
   beforeEach(() => {
@@ -198,7 +197,15 @@ describe('Admin / IAM API contracts (100% service coverage + P0 regressions)', (
     });
     const allRoutesPaginated =
       await adminServices.getAllRoutesWithOutPaginate();
-    expect(Array.isArray(allRoutesPaginated.data.data)).toBe(true);
+    expect(Array.isArray(allRoutesPaginated.data)).toBe(true);
+    expect(allRoutesPaginated.meta).toEqual({
+      current_page: 1,
+      per_page: 20,
+      total_items: 1,
+      total_pages: 1,
+      has_next_page: false,
+      has_previous_page: false,
+    });
 
     const routePayload = {
       name: 'Rutas',
@@ -220,12 +227,21 @@ describe('Admin / IAM API contracts (100% service coverage + P0 regressions)', (
     const routeById = await adminServices.getRoute('r-1');
     expect(routeById.data.required_auth).toBe(true);
 
-    await adminServices.getPermissions({
+    const permissionsRes = await adminServices.getPermissions({
       page: 1,
       per_page: 10,
       name: 'listar',
       active: true,
       category_permission_id: 'cat-1',
+    });
+    expect(permissionsRes.data).toEqual([]);
+    expect(permissionsRes.meta).toEqual({
+      current_page: 1,
+      per_page: 20,
+      total_items: 0,
+      total_pages: 0,
+      has_next_page: false,
+      has_previous_page: false,
     });
     await adminServices.postPermission({
       name: 'listar-rutas',

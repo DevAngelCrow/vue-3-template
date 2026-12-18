@@ -54,4 +54,25 @@ export const routesAdmin = [
     meta: { title: 'Archivos Almacenados' },
     component: () => import('@/modules/admin/views/StorageFiles.vue'),
   },
+  {
+    path: 'admin/templates',
+    name: 'templates',
+    meta: { title: 'Plantillas' },
+    component: () => import('@/modules/admin/views/Templates.vue'),
+  },
+  {
+    path: 'admin/templates/maintenance/:id?',
+    name: 'template-maintenance',
+    meta: { parentRouteUri: '/admin/templates', title: 'Editor de Plantilla' },
+    component: () => import('@/modules/admin/views/TemplateEditor.vue'),
+  },
+  {
+    path: 'admin/template-categories',
+    name: 'template-categories',
+    meta: {
+      parentRouteUri: '/admin/templates',
+      title: 'Categorías de Plantillas',
+    },
+    component: () => import('@/modules/admin/views/TemplateCategories.vue'),
+  },
 ];

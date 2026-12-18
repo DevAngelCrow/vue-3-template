@@ -146,7 +146,7 @@ const { items, headers, pagination, isFetching } = productInstance;
     try {
       isPermissionsLoading.value = true;
       const res = await adminServices.getPermissions(...);
-      permissionsList.value = res.data.data;
+      permissionsList.value = res.data;
     } finally {
       isPermissionsLoading.value = false;
     }

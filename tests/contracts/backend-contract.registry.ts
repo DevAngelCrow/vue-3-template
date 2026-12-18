@@ -1,9 +1,7 @@
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export type ResponseEnvelopeType =
-  | 'success-single'
-  | 'success-paginated'
-  | 'success-cursor';
+  'success-single' | 'success-paginated' | 'success-cursor';
 
 export interface ContractEndpointSpec {
   id: string;
@@ -180,21 +178,23 @@ export const buildPaginatedEnvelope = <T>(
     message?: string;
   } = {},
 ) => {
-  const page = options.page ?? 1;
+  const current_page = options.page ?? 1;
   const per_page = options.per_page ?? 20;
   const total_items = options.total_items ?? items.length;
-  const total_page = Math.max(
-    1,
-    Math.ceil(total_items / Math.max(1, per_page)),
-  );
+  const total_pages =
+    total_items === 0 ? 0 : Math.ceil(total_items / Math.max(1, per_page));
+  const has_next_page = current_page < total_pages;
+  const has_previous_page = total_pages > 0 && current_page > 1;
   return {
     statusCode: options.statusCode ?? 200,
-    data: {
-      data: items,
-      total_page,
-      current_page: page,
+    data: items,
+    meta: {
+      current_page,
       per_page,
       total_items,
+      total_pages,
+      has_next_page,
+      has_previous_page,
     },
     message: options.message ?? 'Datos obtenidos correctamente',
     timestamp: '2026-01-01T00:00:00.000Z',
@@ -206,11 +206,14 @@ export const buildCursorPaginatedEnvelope = <T>(
   next_cursor: string | null = null,
   statusCode = 200,
   message = 'Datos obtenidos correctamente',
+  limit = 20,
 ) => ({
   statusCode,
-  data: {
-    data: items,
+  data: items,
+  meta: {
     next_cursor,
+    limit,
+    has_next_page: next_cursor !== null,
   },
   message,
   timestamp: '2026-01-01T00:00:00.000Z',
@@ -1336,6 +1339,174 @@ export const BACKEND_CONTRACT_REGISTRY: readonly ContractEndpointSpec[] = [
     requiresAuth: true,
     requiresIdempotencyKey: false,
     allowedQueryParams: [],
+    responseEnvelope: 'success-single',
+    successStatus: 200,
+  },
+
+  // ======================== TEMPLATES ========================
+  {
+    id: 'admin.templates.list',
+    method: 'GET',
+    pathPattern: 'templates',
+    requiresAuth: true,
+    requiresIdempotencyKey: false,
+    allowedQueryParams: [
+      'page',
+      'per_page',
+      'filter_name',
+      'category_code',
+      'is_customized',
+      'status',
+      'status_boolean',
+    ],
+    responseEnvelope: 'success-paginated',
+    successStatus: 200,
+  },
+  {
+    id: 'admin.templates.get',
+    method: 'GET',
+    pathPattern: 'templates/:id',
+    requiresAuth: true,
+    requiresIdempotencyKey: false,
+    allowedQueryParams: [],
+    responseEnvelope: 'success-single',
+    successStatus: 200,
+  },
+  {
+    id: 'admin.templates.create',
+    method: 'POST',
+    pathPattern: 'templates',
+    requiresAuth: true,
+    requiresIdempotencyKey: true,
+    allowedQueryParams: [],
+    requiredBodyFields: ['id_category', 'code', 'name', 'html_content'],
+    allowedBodyFields: [
+      'id_category',
+      'code',
+      'name',
+      'description',
+      'subject',
+      'html_content',
+      'design_json',
+      'required_variables',
+      'optional_variables',
+      'change_note',
+    ],
+    responseEnvelope: 'success-single',
+    successStatus: 201,
+  },
+  {
+    id: 'admin.templates.update',
+    method: 'PUT',
+    pathPattern: 'templates/:id',
+    requiresAuth: true,
+    requiresIdempotencyKey: true,
+    allowedQueryParams: [],
+    requiredBodyFields: ['html_content'],
+    allowedBodyFields: [
+      'name',
+      'description',
+      'subject',
+      'html_content',
+      'design_json',
+      'change_note',
+    ],
+    forbiddenBodyFields: [
+      'id',
+      'id_category',
+      'code',
+      'required_variables',
+      'optional_variables',
+      'is_system',
+      'active',
+    ],
+    responseEnvelope: 'success-single',
+    successStatus: 200,
+  },
+  {
+    id: 'admin.templates.restoreDefault',
+    method: 'POST',
+    pathPattern: 'templates/:id/restore-default',
+    requiresAuth: true,
+    requiresIdempotencyKey: true,
+    allowedQueryParams: [],
+    responseEnvelope: 'success-single',
+    successStatus: 200,
+  },
+  {
+    id: 'admin.templates.versions',
+    method: 'GET',
+    pathPattern: 'templates/:id/versions',
+    requiresAuth: true,
+    requiresIdempotencyKey: false,
+    allowedQueryParams: ['page', 'per_page'],
+    responseEnvelope: 'success-paginated',
+    successStatus: 200,
+  },
+  {
+    id: 'admin.templates.rollback',
+    method: 'POST',
+    pathPattern: 'templates/:id/rollback/:versionId',
+    requiresAuth: true,
+    requiresIdempotencyKey: true,
+    allowedQueryParams: [],
+    allowedBodyFields: ['change_note'],
+    responseEnvelope: 'success-single',
+    successStatus: 200,
+  },
+  {
+    id: 'admin.templates.toggle',
+    method: 'PATCH',
+    pathPattern: 'templates/:id/toggle',
+    requiresAuth: true,
+    requiresIdempotencyKey: false,
+    allowedQueryParams: [],
+    responseEnvelope: 'success-single',
+    successStatus: 200,
+  },
+  {
+    id: 'admin.templates.testEmail',
+    method: 'POST',
+    pathPattern: 'templates/:id/test-email',
+    requiresAuth: true,
+    requiresIdempotencyKey: true,
+    allowedQueryParams: [],
+    requiredBodyFields: ['to_email'],
+    allowedBodyFields: ['to_email', 'subject', 'html_content'],
+    responseEnvelope: 'success-single',
+    successStatus: 200,
+  },
+  {
+    id: 'admin.templateCategories.list',
+    method: 'GET',
+    pathPattern: 'template-categories',
+    requiresAuth: true,
+    requiresIdempotencyKey: false,
+    allowedQueryParams: ['status', 'status_boolean'],
+    responseEnvelope: 'success-single',
+    successStatus: 200,
+  },
+  {
+    id: 'admin.templateCategories.create',
+    method: 'POST',
+    pathPattern: 'template-categories',
+    requiresAuth: true,
+    requiresIdempotencyKey: true,
+    allowedQueryParams: [],
+    requiredBodyFields: ['code', 'name', 'editor_type'],
+    allowedBodyFields: ['code', 'name', 'description', 'editor_type'],
+    responseEnvelope: 'success-single',
+    successStatus: 201,
+  },
+  {
+    id: 'admin.templateCategories.update',
+    method: 'PUT',
+    pathPattern: 'template-categories/:id',
+    requiresAuth: true,
+    requiresIdempotencyKey: true,
+    allowedQueryParams: [],
+    allowedBodyFields: ['name', 'description', 'active'],
+    forbiddenBodyFields: ['id', 'code', 'editor_type'],
     responseEnvelope: 'success-single',
     successStatus: 200,
   },

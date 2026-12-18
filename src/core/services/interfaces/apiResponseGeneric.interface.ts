@@ -1,13 +1,9 @@
-// import { Pagination } from './pagination.interface';
+import type { Pagination } from './pagination.interface';
 
 export interface ApiResponseGeneric<T> {
-  data: {
-    data: T[];
-    current_page: number;
-    per_page: number;
-    total_items: number;
-    total_page: number;
-  };
+  data: T[];
+  meta: Pagination;
   message: string;
   statusCode: number;
+  timestamp?: string;
 }

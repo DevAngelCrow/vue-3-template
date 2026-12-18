@@ -106,25 +106,31 @@ interface GetProductsParams {
 }
 
 export const productServices = {
-  obtenerTodos: (
+  obtenerTodos: async (
     params?: GetProductsParams,
-  ): Promise<ApiResponseGeneric<ProductItem[]>> =>
-    httpClient.get('/products', { params }),
+  ): Promise<ApiResponseGeneric<ProductItem>> => {
+    const response = await httpClient.get<ApiResponseGeneric<ProductItem>>(
+      'products',
+      params,
+    );
+    return response.data;
+  },
 
-  obtenerPorId: (id: string): Promise<ApiPostResponse<ProductItem>> =>
-    httpClient.get(`/products/${id}`),
+  obtenerPorId: async (id: string): Promise<ApiPostResponse<ProductItem>> => {
+    const response = await httpClient.get<ApiPostResponse<ProductItem>>(
+      `products/${id}`,
+    );
+    return response.data;
+  },
 
-  crear: (payload: ProductForm): Promise<ApiPostResponse<null>> =>
-    httpClient.post('/products', payload),
+  crear: (payload: ProductForm) =>
+    httpClient.post<ApiPostResponse<null>>('products', payload),
 
-  actualizar: (
-    id: string,
-    payload: ProductForm,
-  ): Promise<ApiPostResponse<null>> =>
-    httpClient.put(`/products/${id}`, payload),
+  actualizar: (id: string, payload: ProductForm) =>
+    httpClient.put<ApiPostResponse<null>>(`products/${id}`, payload),
 
-  cambiarEstado: (id: string): Promise<ApiPostResponse<null>> =>
-    httpClient.patch(`/products/${id}`),
+  cambiarEstado: (id: string) =>
+    httpClient.patch<ApiPostResponse<null>>(`products/${id}`),
 };
 
 export default productServices;
@@ -136,7 +142,7 @@ export default productServices;
 
 ```typescript
 // src/modules/<modulo>/composables/useProduct.ts
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as yup from 'yup';
 import {
@@ -238,13 +244,20 @@ export function useProduct() {
         active:
           appliedFilter.status === 'Todos' ? undefined : appliedFilter.status,
       });
-      if (response.data.total_items !== undefined) {
-        pagination.total_items = response.data.total_items;
-      }
-      return response.data;
+      return response;
     },
     placeholderData: keepPreviousData,
   });
+
+  watch(
+    () => queryResult.value,
+    newData => {
+      if (newData) {
+        pagination.total_items = newData.meta.total_items ?? 0;
+      }
+    },
+    { immediate: true },
+  );
 
   // 5. Mutaciones
   const addMutation = useMutation({

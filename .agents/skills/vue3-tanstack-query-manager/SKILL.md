@@ -37,13 +37,14 @@ Esta habilidad guía el uso avanzado de `@tanstack/vue-query` v5 en `vue-3-templ
 
 ```typescript
 // src/modules/<modulo>/composables/useProductQuery.ts
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import {
   keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/vue-query';
+import type { Pagination } from '@/core/services/interfaces/pagination.interface';
 import { createQueryKeys } from '@/core/utils/queryKeys';
 import { useAlertStore } from '@/core/store';
 import productServices from '../services/product.services';
@@ -55,7 +56,7 @@ export type ProductFilters = {
   status?: boolean | 'Todos';
 };
 
-type ProductListResult = { data: ProductItem[]; total_items?: number };
+type ProductListResult = { data: ProductItem[]; meta: Pagination };
 type ToggleStatusContext = { previousData: ProductListResult | undefined };
 
 export const productKeys = createQueryKeys<
@@ -97,14 +98,20 @@ export function useProductQuery() {
         active:
           appliedFilter.status === 'Todos' ? undefined : appliedFilter.status,
       });
-
-      if (response.data.total_items !== undefined) {
-        pagination.total_items = response.data.total_items;
-      }
-      return response.data;
+      return response;
     },
     placeholderData: keepPreviousData,
   });
+
+  watch(
+    () => queryResult.value,
+    newData => {
+      if (newData) {
+        pagination.total_items = newData.meta.total_items ?? 0;
+      }
+    },
+    { immediate: true },
+  );
 
   // 2. Mutación de Creación
   const addMutation = useMutation({

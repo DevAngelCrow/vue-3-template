@@ -282,7 +282,7 @@ export function useAdmin() {
       };
       const response = await adminServices.getAllRoutes(params);
       if (response.statusCode === 200) {
-        return response.data;
+        return response;
       }
       return null;
     },
@@ -293,7 +293,7 @@ export function useAdmin() {
     () => routesQueryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },
@@ -311,8 +311,8 @@ export function useAdmin() {
         page: 1,
         per_page: 100,
       });
-      if (response.statusCode === 200 && response.data?.data) {
-        return response.data.data
+      if (response.statusCode === 200 && Array.isArray(response.data)) {
+        return response.data
           .filter(item => item.parent === null || item.parent === undefined)
           .map(item => ({
             title: item.title,
@@ -336,7 +336,7 @@ export function useAdmin() {
         active: true,
       });
       if (response.statusCode === 200 && response.data) {
-        return response.data.data;
+        return response.data;
       }
       return [];
     },
@@ -495,10 +495,10 @@ export function useAdmin() {
       };
       const response = await adminServices.getPermissions(filterParams);
       if (response.statusCode === 200) {
-        permissionsList.value = response.data.data;
-        permissionsPagination.page = response.data.current_page;
-        permissionsPagination.per_page = response.data.per_page;
-        permissionsPagination.total_items = response.data.total_items;
+        permissionsList.value = response.data;
+        permissionsPagination.page = response.meta.current_page;
+        permissionsPagination.per_page = response.meta.per_page;
+        permissionsPagination.total_items = response.meta.total_items;
       }
     } catch (error) {
       console.error('Error al obtener permisos:', error);

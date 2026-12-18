@@ -220,10 +220,20 @@ export function useMiEntidad() {
         active:
           appliedFilter.status === 'Todos' ? undefined : appliedFilter.status,
       });
-      return response.data;
+      return response;
     },
     placeholderData: keepPreviousData,
   });
+
+  watch(
+    () => queryResult.value,
+    newData => {
+      if (newData) {
+        pagination.total_items = newData.meta.total_items ?? 0;
+      }
+    },
+    { immediate: true },
+  );
 
   // 6. Mutaciones con invalidación de caché
   const addMutation = useMutation({
@@ -335,7 +345,7 @@ Al implementar cualquier característica, refactorización o corrección:
 1. **Cero Tolerancia a `any` (Regla Absoluta y No Negociable)**:
    - **Prohibición absoluta:** Queda terminantemente prohibido el uso de `any`, `as any`, `(<expr> as any)`, `(foo as any).bar` o cualquier escape similar en cualquier archivo del repositorio (`.ts`, `.vue`, etc.).
    - **Tipado estricto obligatorio:** Toda respuesta de backend, payload, parámetro o estado reactivo debe contar con su correspondiente `interface` o `type` explícito en `src/modules/<modulo>/interfaces/` o `src/core/interfaces/`.
-   - **Sin atajos para respuestas dispares:** Si un endpoint devuelve una respuesta envuelta (`response.data.data.total_items`) y otro una plana (`response.data.total_items`), debe reflejarse con total precisión en la interfaz del servicio correspondiente (`ApiResponseGeneric<T>` o DTO paginado tipado), o usar interfaces de unión / narrowing seguro con comprobaciones de tipo (`'data' in response.data`). **Jamás** se debe usar `as any` como atajo.
+   - **Sin atajos para respuestas dispares:** Si un endpoint devuelve una respuesta paginada (`ApiResponseGeneric<T>` con `response.data: T[]` y `response.meta.total_items`) y otro una lista plana (`ApiResponseGenericSingle<T[]>` con `response.data: T[]` sin `meta`), debe reflejarse con total precisión en la interfaz del servicio correspondiente, o usar interfaces de unión / narrowing seguro con comprobaciones de tipo (`'meta' in response`). **Jamás** se debe usar `as any` como atajo.
    - Cualquier detección de `any` o `as any` invalida la entrega y debe ser corregida de inmediato.
 2. **Comando de Verificación de Tipos**:
    - Ejecutar siempre antes de finalizar la tarea:
@@ -435,9 +445,9 @@ Al implementar cualquier característica, refactorización o corrección:
      - `to = Math.min(first + rows, totalRecords)`
      - Mostrando `{from}` a `{to}` de `{totalRecords}` registros.
 3. **Respuesta Backend y Tipado Estricto:**
-   - La lectura de registros totales debe realizarse mediante acceso a propiedades debidamente tipadas en la interfaz de la respuesta:
-     - Si el servicio retorna `ApiResponseGeneric<T>` (estructura envuelta): `response.data?.data?.total_items || 0`.
-     - Si el servicio retorna DTO paginado directo: `response.data?.total_items || 0`.
+   - La lectura de registros e información de paginación debe realizarse mediante acceso a propiedades debidamente tipadas en el sobre REST estándar:
+     - `ApiResponseGeneric<T>`: `{ statusCode, data: T[], meta: Pagination, message, timestamp? }` (ítems en `response.data` y totales/banderas en `response.meta`).
+     - `ApiCursorResponseGeneric<T>`: `{ statusCode, data: T[], meta: CursorPaginationMeta, message?, timestamp? }` (ítems en `response.data` y cursor en `response.meta.next_cursor`).
    - **Bajo ninguna circunstancia** utilizar `(response.data as any)` ni cast laxos para acceder a propiedades de paginación.
 
 ---
@@ -473,7 +483,7 @@ tests/
 - Los filtros de UI (`filter_name`, `status`) son estado local; el servicio/composable debe mapearlos a los nombres exactos del `Get*QueryDto` antes de llamar a `httpClient`.
 - Los esquemas Yup deben reflejar exactamente `class-validator` (campos requeridos, `@MaxLength`/`@MinLength`, `@IsBoolean`, regex de contraseña `8..150` con mayúscula, minúscula, dígito y símbolo).
 - Paths sin slash inicial ni final (`'security/routes'`, no `'/security/routes/'`); prefijos `RouterModule` únicamente en `catalogs/`, `storage/` y `audit/` (IAM no tiene prefijo).
-- Sobres tipados 1:1: `SuccessResponseDto<T>`, `HttpPaginatedResponseDto<T>` (`data.data[]`, `total_items`, `total_page`, `current_page`, `per_page`) y `HttpCursorPaginatedResponseDto<T>` (`next_cursor`). `ErrorResponse.message` es `string | string[]`.
+- Sobres tipados 1:1: `SuccessResponseDto<T>`, `HttpPaginatedResponseDto<T>` (`data: T[]`, `meta: { current_page, per_page, total_items, total_pages, has_next_page, has_previous_page }` + cabeceras `X-Total-Count` y `Link` RFC 8288) y `HttpCursorPaginatedResponseDto<T>` (`data: T[]`, `meta: { next_cursor, limit, has_next_page }` + cabecera `Link`). `ErrorResponse.message` es `string | string[]`.
 - **Prohibido** modificar `hexagonal_template_nestjs` para acomodar un desajuste del frontend sin autorización explícita del usuario.
 
 ### 11.4 Reglas de Playwright (Anti-Flakiness)

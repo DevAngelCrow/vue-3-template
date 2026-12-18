@@ -81,7 +81,7 @@ Para probar interceptores de `httpClient`, inyectar un adapter de Axios tipado (
 
 ## 3. Plantilla: Test de Contrato Estricto (`tests/contracts/`)
 
-Cada función de servicio se ejecuta contra un adapter de `httpClient` que valida la petición real frente a `backend-contract.registry.ts` y responde con el sobre exacto del backend (`SuccessResponseDto`, `HttpPaginatedResponseDto`, `HttpCursorPaginatedResponseDto`).
+Cada función de servicio se ejecuta contra un adapter de `httpClient` que valida la petición real frente a `backend-contract.registry.ts` y responde con el sobre REST exacto del backend (`SuccessResponseDto`, `HttpPaginatedResponseDto` con `data: T[]` + `meta: Pagination`, `HttpCursorPaginatedResponseDto` con `data: T[]` + `meta: CursorPaginationMeta`).
 
 ```ts
 // tests/contracts/admin.contract.spec.ts
@@ -140,7 +140,7 @@ describe('GET identity/users', () => {
 });
 ```
 
-Checklist por endpoint: path exacto (sin slashes sobrantes), verbo, query params whitelisted, body sin propiedades prohibidas (p. ej. `PUT catalogs/document-prefixes/:id` sin `code`), campos requeridos presentes, sobre correcto (paginado, cursor `next_cursor`, `SuccessResponseDto`, arreglo plano) y test de regresión explícito por cada desajuste corregido.
+Checklist por endpoint: path exacto (sin slashes sobrantes), verbo, query params whitelisted, body sin propiedades prohibidas (p. ej. `PUT catalogs/document-prefixes/:id` sin `code`), campos requeridos presentes, sobre correcto (paginado `data[]` + `meta.total_pages`, cursor `data[]` + `meta.next_cursor`, `SuccessResponseDto`, arreglo plano) y test de regresión explícito por cada desajuste corregido.
 
 ---
 
@@ -194,7 +194,7 @@ test.describe('Catálogo de prefijos de documento', () => {
 
 ### 4.3 Interceptación estricta, trazas y modo `--ui`
 
-- `tests/e2e/helpers/contract-mock.ts` valida toda petición a `**/api/v1/**`; las desviaciones responden `400` y quedan registradas para fallar el test.
+- `tests/e2e/helpers/contract-mock.ts` valida toda petición a `**/api/v1/**` y emite cabeceras `X-Total-Count` y `Link` en respuestas paginadas/cursor; las desviaciones responden `400` y quedan registradas para fallar el test.
 - Modo backend real: `PLAYWRIGHT_USE_REAL_API=true PLAYWRIGHT_TEST_USER=<usuario> PLAYWRIGHT_TEST_PASSWORD=<clave> npm run test:e2e`.
 - Modo visual interactivo: `npm run test:e2e:ui` (depuración paso a paso con snapshots DOM y red) o `npm run test:e2e:headed`.
 - Reportes y trazas: `npm run test:e2e:report` o `npx playwright show-trace test-results/<carpeta>/trace.zip`.
