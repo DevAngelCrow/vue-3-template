@@ -172,7 +172,7 @@ export function useStorageFiles() {
         per_page: 100,
       });
       if (response.statusCode === 200) {
-        return response.data.data;
+        return response.data;
       }
       return [];
     },
@@ -216,7 +216,7 @@ export function useStorageFiles() {
         id_provider: appliedFilter.id_provider || undefined,
       });
       if (response.statusCode === 200) {
-        return response.data;
+        return response;
       }
       return null;
     },
@@ -227,7 +227,7 @@ export function useStorageFiles() {
     () => filesQueryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },

@@ -155,7 +155,7 @@ export function useAuditLogs() {
       };
       const response = await adminServices.getAuditLogs(params);
       if (response.statusCode === 200) {
-        return response.data;
+        return response;
       }
       return null;
     },
@@ -166,7 +166,7 @@ export function useAuditLogs() {
     () => auditLogsQueryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },

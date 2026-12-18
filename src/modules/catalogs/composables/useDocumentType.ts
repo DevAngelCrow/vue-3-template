@@ -147,7 +147,7 @@ export function useDocumentType() {
         status:
           appliedFilter.status === 'Todos' ? undefined : appliedFilter.status,
       });
-      return response.data;
+      return response;
     },
     placeholderData: keepPreviousData,
   });
@@ -156,7 +156,7 @@ export function useDocumentType() {
     () => queryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },

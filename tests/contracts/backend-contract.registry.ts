@@ -178,21 +178,23 @@ export const buildPaginatedEnvelope = <T>(
     message?: string;
   } = {},
 ) => {
-  const page = options.page ?? 1;
+  const current_page = options.page ?? 1;
   const per_page = options.per_page ?? 20;
   const total_items = options.total_items ?? items.length;
-  const total_page = Math.max(
-    1,
-    Math.ceil(total_items / Math.max(1, per_page)),
-  );
+  const total_pages =
+    total_items === 0 ? 0 : Math.ceil(total_items / Math.max(1, per_page));
+  const has_next_page = current_page < total_pages;
+  const has_previous_page = total_pages > 0 && current_page > 1;
   return {
     statusCode: options.statusCode ?? 200,
-    data: {
-      data: items,
-      total_page,
-      current_page: page,
+    data: items,
+    meta: {
+      current_page,
       per_page,
       total_items,
+      total_pages,
+      has_next_page,
+      has_previous_page,
     },
     message: options.message ?? 'Datos obtenidos correctamente',
     timestamp: '2026-01-01T00:00:00.000Z',
@@ -204,11 +206,14 @@ export const buildCursorPaginatedEnvelope = <T>(
   next_cursor: string | null = null,
   statusCode = 200,
   message = 'Datos obtenidos correctamente',
+  limit = 20,
 ) => ({
   statusCode,
-  data: {
-    data: items,
+  data: items,
+  meta: {
     next_cursor,
+    limit,
+    has_next_page: next_cursor !== null,
   },
   message,
   timestamp: '2026-01-01T00:00:00.000Z',

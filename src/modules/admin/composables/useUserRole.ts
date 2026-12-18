@@ -165,7 +165,7 @@ export function useUserRole() {
       };
       const response = await adminServices.getUsers(params);
       if (response.statusCode === 200) {
-        return response.data;
+        return response;
       }
       return null;
     },
@@ -176,7 +176,7 @@ export function useUserRole() {
     () => usersQueryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },
@@ -239,10 +239,10 @@ export function useUserRole() {
       };
       const response = await adminServices.getRole(filterParams);
       if (response.statusCode === 200) {
-        rolesList.value = response.data.data;
-        rolesPagination.page = response.data.current_page;
-        rolesPagination.per_page = response.data.per_page;
-        rolesPagination.total_items = response.data.total_items;
+        rolesList.value = response.data;
+        rolesPagination.page = response.meta.current_page;
+        rolesPagination.per_page = response.meta.per_page;
+        rolesPagination.total_items = response.meta.total_items;
       }
     } catch (error) {
       console.error('Error al obtener lista de roles:', error);

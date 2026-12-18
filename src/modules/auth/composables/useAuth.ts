@@ -191,7 +191,7 @@ export function useAuth() {
     queryFn: async () => {
       const response = await authServices.getCountriesNationalities();
       if (response.statusCode === 200) {
-        return response.data.data;
+        return response.data;
       }
       return [];
     },
@@ -212,7 +212,7 @@ export function useAuth() {
     queryFn: async () => {
       const response = await authServices.getDocumentTypes();
       if (response.statusCode === 200) {
-        return response.data.data.map((item: DocumentType) => ({
+        return response.data.map((item: DocumentType) => ({
           active: item.active,
           id: item.id,
           name: item.name,
@@ -235,7 +235,7 @@ export function useAuth() {
     queryFn: async () => {
       const response = await authServices.getGenders();
       if (response.statusCode === 200) {
-        return response.data.data;
+        return response.data;
       }
       return [];
     },
@@ -250,7 +250,7 @@ export function useAuth() {
     queryFn: async () => {
       const response = await authServices.getMaritalStatus();
       if (response.statusCode === 200) {
-        return response.data.data;
+        return response.data;
       }
       return [];
     },
@@ -358,7 +358,7 @@ export function useAuth() {
         id_type: params,
       });
       if (response.statusCode === 200) {
-        geographicDivisionsOptions.value = response.data.data;
+        geographicDivisionsOptions.value = response.data;
       }
     } catch (err) {
       console.error('Error al obtener las divisiones geográficas:', err);
@@ -371,7 +371,7 @@ export function useAuth() {
         id_country: params,
       });
       if (response.statusCode === 200) {
-        geographicDivisionsTypesOptions.value = response.data.data;
+        geographicDivisionsTypesOptions.value = response.data;
       }
     } catch (err) {
       console.error(

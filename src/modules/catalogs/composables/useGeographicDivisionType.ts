@@ -132,7 +132,7 @@ export function useGeographicDivisionType() {
     queryKey: computed(() => countriesKeys.list({ status: true })),
     queryFn: async () => {
       const response = await catalogServices.getAllCountries({ status: true });
-      return response.data.data ?? [];
+      return response.data ?? [];
     },
     staleTime: 1000 * 60 * 10,
   });
@@ -167,7 +167,7 @@ export function useGeographicDivisionType() {
           appliedFilter.status === 'Todos' ? undefined : appliedFilter.status,
         id_country: appliedFilter.id_country || undefined,
       });
-      return response.data;
+      return response;
     },
     placeholderData: keepPreviousData,
   });
@@ -176,7 +176,7 @@ export function useGeographicDivisionType() {
     () => queryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },

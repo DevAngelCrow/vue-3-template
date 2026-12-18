@@ -47,8 +47,82 @@ const buildCorsHeaders = (origin?: string): Record<string, string> => ({
   'access-control-allow-headers':
     'Content-Type,Authorization,Idempotency-Key,idempotency-key,X-Request-ID,x-request-id,Accept,Origin,X-Requested-With',
   'access-control-expose-headers':
-    'X-Request-ID,X-Idempotent-Replayed,Content-Disposition',
+    'X-Request-ID,X-Idempotent-Replayed,Content-Disposition,X-Total-Count,Link',
 });
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const buildPageLink = (baseUrl: URL, page: number, perPage: number): string => {
+  const nextUrl = new URL(baseUrl.toString());
+  nextUrl.searchParams.set('page', String(page));
+  nextUrl.searchParams.set('per_page', String(perPage));
+  return nextUrl.toString();
+};
+
+const buildPaginationHeaders = (
+  envelope: string,
+  body: unknown,
+  requestUrl: URL,
+): Record<string, string> => {
+  if (!isRecord(body) || !isRecord(body['meta'])) {
+    return {};
+  }
+  const meta = body['meta'];
+
+  if (envelope === 'success-paginated') {
+    const currentPage =
+      typeof meta['current_page'] === 'number' ? meta['current_page'] : 1;
+    const perPage =
+      typeof meta['per_page'] === 'number' ? meta['per_page'] : 20;
+    const totalItems =
+      typeof meta['total_items'] === 'number' ? meta['total_items'] : 0;
+    const totalPages =
+      typeof meta['total_pages'] === 'number' ? meta['total_pages'] : 0;
+
+    const links: string[] = [
+      `<${buildPageLink(requestUrl, 1, perPage)}>; rel="first"`,
+    ];
+    if (totalPages > 0 && currentPage > 1) {
+      const prevPage = Math.min(currentPage - 1, totalPages);
+      links.push(
+        `<${buildPageLink(requestUrl, prevPage, perPage)}>; rel="prev"`,
+      );
+    }
+    if (currentPage < totalPages) {
+      links.push(
+        `<${buildPageLink(requestUrl, currentPage + 1, perPage)}>; rel="next"`,
+      );
+    }
+    if (totalPages > 0) {
+      links.push(
+        `<${buildPageLink(requestUrl, totalPages, perPage)}>; rel="last"`,
+      );
+    }
+
+    return {
+      'x-total-count': String(totalItems),
+      link: links.join(', '),
+    };
+  }
+
+  if (
+    envelope === 'success-cursor' &&
+    typeof meta['next_cursor'] === 'string' &&
+    meta['next_cursor'].length > 0
+  ) {
+    const nextUrl = new URL(requestUrl.toString());
+    nextUrl.searchParams.set('cursor', meta['next_cursor']);
+    if (typeof meta['limit'] === 'number') {
+      nextUrl.searchParams.set('limit', String(meta['limit']));
+    }
+    return {
+      link: `<${nextUrl.toString()}>; rel="next"`,
+    };
+  }
+
+  return {};
+};
 
 const defaultResponseForSpec = (envelope: string, status: number) => {
   if (envelope === 'success-paginated') {
@@ -173,10 +247,16 @@ export async function installContractMock(
       ? await customHandler(recorded)
       : defaultResponseForSpec(spec.responseEnvelope, spec.successStatus);
 
+    const paginationHeaders = buildPaginationHeaders(
+      spec.responseEnvelope,
+      result.body,
+      url,
+    );
+
     await route.fulfill({
       status: result.status ?? spec.successStatus,
       contentType: 'application/json',
-      headers: corsHeaders,
+      headers: { ...corsHeaders, ...paginationHeaders },
       body: JSON.stringify(result.body),
     });
   });

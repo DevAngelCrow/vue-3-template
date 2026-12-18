@@ -225,7 +225,7 @@ const { data: providersData } = useQuery({
       page: 1,
       per_page: 100,
     });
-    return res.data.data;
+    return res.data;
   },
 });
 
@@ -245,7 +245,7 @@ const {
       page: 1,
       per_page: 50,
     });
-    return res.data.data;
+    return res.data;
   },
 });
 

@@ -49,7 +49,7 @@ Crear en `vue-3-template/src/modules/<modulo>/interfaces/`:
 Crear en `vue-3-template/src/modules/<modulo>/services/<entidad>.services.ts`:
 
 - Importar `httpClient` desde `@/core/utils/httpClient`.
-- Retornar `Promise<ApiResponseGeneric<Item[]>>` para listados paginados.
+- Retornar `Promise<ApiResponseGeneric<Item>>` para listados paginados (`{ statusCode, data: Item[], meta: Pagination, message, timestamp? }`).
 - Retornar `Promise<ApiPostResponse<Item>>` o `Promise<ApiPostResponse<null>>` para mutaciones.
 
 ### Paso 4: Generar las Query Keys y Composable
@@ -77,8 +77,8 @@ En `vue-3-template/src/modules/<modulo>/composables/use[Entidad].ts`:
 | `@IsNotEmpty()`, `@IsString()`, `@IsBoolean()`, `@MaxLength(n)` | Alinear el esquema Yup y los valores iniciales; nunca enviar `null`/`undefined` donde el DTO exige string/boolean. |
 | Prefijos `RouterModule` solo en `catalogs/`, `storage/`, `audit/` | IAM (`identity/`, `security/`, `auth/`, `profile/`) no tiene prefijo adicional. Paths sin slash inicial ni final (`'security/routes'`). |
 | `SuccessResponseDto<T>` | `{ statusCode, data: T, message, timestamp? }` (mutaciones: `ApiPostResponse<T>`; logout: `ApiPostResponse<null>`). |
-| `HttpPaginatedResponseDto<T>` | `data: { data: T[], total_items, total_page, current_page, per_page }` (`ApiResponseGeneric<T>`, `per_page` máx. `100`). Siempre paginados: `GET security/routes`, `GET catalogs/global-statuses`. |
-| `HttpCursorPaginatedResponseDto<T>` | `data: { data: T[], next_cursor: string \| null }` (`ApiCursorResponseGeneric<T>`, ej. `catalogs/geographic-divisions/cursor`). |
+| `HttpPaginatedResponseDto<T>` | `{ statusCode, data: T[], meta: { current_page, per_page, total_items, total_pages, has_next_page, has_previous_page }, message, timestamp? }` + cabeceras `X-Total-Count` y `Link` (`ApiResponseGeneric<T>`, `per_page` máx. `100`). Siempre paginados: `GET security/routes`, `GET catalogs/global-statuses`. |
+| `HttpCursorPaginatedResponseDto<T>` | `{ statusCode, data: T[], meta: { next_cursor: string \| null, limit, has_next_page }, message, timestamp? }` + cabecera `Link` (`ApiCursorResponseGeneric<T>`, ej. `catalogs/geographic-divisions/cursor`). |
 | Arreglos planos en `SuccessResponseDto.data` | Solo `catalogs/document-prefixes`, `catalogs/countries/public` y `catalogs/geographic-divisions/public`. |
 | `HttpExceptionFilter` | `ErrorResponse.message: string \| string[]`. |
 

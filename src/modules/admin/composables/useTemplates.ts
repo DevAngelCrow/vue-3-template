@@ -174,7 +174,7 @@ export function useTemplates() {
           appliedFilter.status === 'Todos' ? undefined : appliedFilter.status,
       });
       if (response.statusCode === 200) {
-        return response.data;
+        return response;
       }
       return null;
     },
@@ -185,7 +185,7 @@ export function useTemplates() {
     () => templatesQueryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },

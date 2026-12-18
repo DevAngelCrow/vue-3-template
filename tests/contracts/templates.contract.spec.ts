@@ -156,7 +156,7 @@ describe('Templates & TemplateCategories API contracts (100% coverage)', () => {
       }
     });
 
-    await templateServices.getTemplates({
+    const templatesRes = await templateServices.getTemplates({
       page: 1,
       per_page: 10,
       filter_name: 'VERIFY',
@@ -164,6 +164,8 @@ describe('Templates & TemplateCategories API contracts (100% coverage)', () => {
       is_customized: false,
       status: true,
     });
+    expect(templatesRes.data).toHaveLength(1);
+    expect(templatesRes.meta.total_pages).toBe(1);
     const detail = await templateServices.getTemplateById('tpl-1');
     expect(detail.data.default_html).toContain('VERIFICATION_URL');
 
@@ -183,10 +185,13 @@ describe('Templates & TemplateCategories API contracts (100% coverage)', () => {
       change_note: 'Ajuste v1',
     });
     await templateServices.restoreTemplateDefault('tpl-1');
-    await templateServices.getTemplateVersions('tpl-1', {
+    const versionsRes = await templateServices.getTemplateVersions('tpl-1', {
       page: 1,
       per_page: 5,
     });
+    expect(versionsRes.data).toEqual([]);
+    expect(versionsRes.meta.total_pages).toBe(0);
+    expect(versionsRes.meta.has_next_page).toBe(false);
     await templateServices.rollbackTemplateVersion('tpl-1', 'ver-1', {
       change_note: 'Rollback',
     });

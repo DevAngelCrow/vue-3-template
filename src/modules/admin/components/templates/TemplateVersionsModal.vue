@@ -268,7 +268,7 @@ const { data: versionsResult, isFetching } = useQuery({
         per_page: pagination.per_page,
       },
     );
-    return response.data;
+    return response;
   },
   placeholderData: keepPreviousData,
 });
@@ -277,7 +277,7 @@ watch(
   () => versionsResult.value,
   newData => {
     if (newData) {
-      pagination.total_items = newData.total_items ?? 0;
+      pagination.total_items = newData.meta.total_items ?? 0;
       if (!selectedVersion.value && newData.data.length > 0) {
         selectedVersion.value = newData.data[0] ?? null;
       }

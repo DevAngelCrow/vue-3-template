@@ -1,7 +1,6 @@
 export interface ApiSimpleListResponse<T> {
-  data: {
-    data: T[];
-  };
+  data: T[];
   message: string;
   statusCode: number;
+  timestamp?: string;
 }

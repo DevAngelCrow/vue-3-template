@@ -170,7 +170,7 @@ const {
 // Catálogos SIEMPRE consumidos desde el backend vía TanStack Query (nunca arrays quemados)
 const { data: categories } = useQuery({
   queryKey: ['product-categories'],
-  queryFn: async () => (await productServices.getCategories()).data.data.data,
+  queryFn: async () => (await productServices.getCategories()).data,
 });
 
 const onSubmit = handleSubmit(async formData => {

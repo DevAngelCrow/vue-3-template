@@ -63,7 +63,7 @@ export function useGender() {
         per_page: pagination.per_page,
         filter: appliedFilterName.value || undefined,
       });
-      return response.data;
+      return response;
     },
     placeholderData: keepPreviousData,
   });
@@ -72,7 +72,7 @@ export function useGender() {
     () => queryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },

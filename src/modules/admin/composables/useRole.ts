@@ -216,7 +216,7 @@ export function useRole() {
       };
       const response = await adminServices.getRole(params);
       if (response.statusCode === 200) {
-        return response.data;
+        return response;
       }
       return null;
     },
@@ -227,7 +227,7 @@ export function useRole() {
     () => roleQueryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },
@@ -247,12 +247,8 @@ export function useRole() {
         code_category: CategoryStatus.CODE,
       };
       const response = await catalogServices.getGlobalStatus(filterParams);
-      if (
-        response.statusCode === 200 &&
-        response.data &&
-        Array.isArray(response.data.data)
-      ) {
-        return response.data.data;
+      if (response.statusCode === 200 && Array.isArray(response.data)) {
+        return response.data;
       }
       return [];
     },
@@ -273,7 +269,7 @@ export function useRole() {
         active: true,
       });
       if (response.statusCode === 200 && response.data) {
-        return response.data.data;
+        return response.data;
       }
       return [];
     },
@@ -421,10 +417,10 @@ export function useRole() {
       };
       const response = await adminServices.getPermissions(filterParams);
       if (response.statusCode === 200) {
-        permissionsList.value = response.data.data;
-        permissionsPagination.page = response.data.current_page;
-        permissionsPagination.per_page = response.data.per_page;
-        permissionsPagination.total_items = response.data.total_items;
+        permissionsList.value = response.data;
+        permissionsPagination.page = response.meta.current_page;
+        permissionsPagination.per_page = response.meta.per_page;
+        permissionsPagination.total_items = response.meta.total_items;
       }
     } catch (error) {
       console.error('Error al obtener permisos:', error);

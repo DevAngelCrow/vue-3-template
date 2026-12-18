@@ -13,7 +13,7 @@ Esta regla es permanente y obligatoria para todo asistente y desarrollador que m
 - [ ] Enviar **solo** query params y campos de body declarados en el DTO (`forbidNonWhitelisted: true` => `400`). `Update*Dto` suele omitir campos de `Create*Dto` (p. ej. `code` en `document-prefixes`): destructurarlos antes del `PUT`.
 - [ ] Mapear filtros de UI (`filter_name`, `status`) a los nombres exactos del DTO (`name`, `active`, `id_status`, etc.) antes de invocar `httpClient`.
 - [ ] Alinear Yup con el DTO: requeridos, `@MaxLength`/`@MinLength`, `@IsBoolean`, tipos de archivo/tamaño, contraseña `8..150` con mayúscula + minúscula + dígito + símbolo. Nunca enviar `null`/`undefined` donde el DTO exige `string`/`boolean`.
-- [ ] Tipar la respuesta con el sobre real: `ApiResponseGeneric<T>` (`SuccessResponseDto<HttpPaginatedResponseDto<T>>`), cursor (`ApiCursorResponseGeneric<T>` con `next_cursor`), `ApiPostResponse<T>`, o arreglo plano (solo `catalogs/document-prefixes`, `catalogs/countries/public`, `catalogs/geographic-divisions/public`). `GET security/routes` y `GET catalogs/global-statuses` **siempre** son paginados (`per_page` máx. `100`).
+- [ ] Tipar la respuesta con el sobre real: `ApiResponseGeneric<T>` (`{ statusCode, data: T[], meta: Pagination, message, timestamp? }` con `total_pages`, `has_next_page`, `has_previous_page` + cabeceras `X-Total-Count` y `Link`), cursor (`ApiCursorResponseGeneric<T>` con `data: T[]` y `meta: { next_cursor, limit, has_next_page }` + cabecera `Link`), `ApiPostResponse<T>`, o arreglo plano (solo `catalogs/document-prefixes`, `catalogs/countries/public`, `catalogs/geographic-divisions/public`). `GET security/routes` y `GET catalogs/global-statuses` **siempre** son paginados (`per_page` máx. `100`).
 - [ ] `ErrorResponse.message` es `string | string[]`.
 - [ ] `POST`/`PUT` (excepto `auth/*` y `FormData`) llevan `Idempotency-Key` automático desde `httpClient`; no duplicarlo en servicios.
 
@@ -49,7 +49,7 @@ Esta regla es permanente y obligatoria para todo asistente y desarrollador que m
 
 ## 4. Modo híbrido de API en Playwright
 
-- **Por defecto (determinista, sin DB ni Redis)**: `tests/e2e/helpers/contract-mock.ts` intercepta `**/api/v1/**`, valida path, verbo, `Idempotency-Key`, query params permitidos y body (responde `400` ante propiedades extra, replicando `ValidationPipe`) y devuelve sobres exactos del backend.
+- **Por defecto (determinista, sin DB ni Redis)**: `tests/e2e/helpers/contract-mock.ts` intercepta `**/api/v1/**`, valida path, verbo, `Idempotency-Key`, query params permitidos y body (responde `400` ante propiedades extra, replicando `ValidationPipe`) y devuelve sobres exactos del backend junto con cabeceras `X-Total-Count` y `Link` en respuestas paginadas.
 - **Backend real (opcional)**: `PLAYWRIGHT_USE_REAL_API=true` con `PLAYWRIGHT_API_URL`, `PLAYWRIGHT_TEST_USER`, `PLAYWRIGHT_TEST_PASSWORD`. El mock se desactiva automáticamente. Los specs deben ser compatibles con ambos modos y nunca incluir credenciales reales en código.
 
 ---

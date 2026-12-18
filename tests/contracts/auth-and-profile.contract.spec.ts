@@ -91,8 +91,7 @@ const createContractValidatingAdapter = (
 
 describe('Auth & Profile API contracts (100% service coverage)', () => {
   let originalAdapter:
-    | AxiosAdapter
-    | typeof httpClient.instance.defaults.adapter;
+    AxiosAdapter | typeof httpClient.instance.defaults.adapter;
   let calls: CapturedCall[];
 
   beforeEach(() => {
@@ -215,7 +214,15 @@ describe('Auth & Profile API contracts (100% service coverage)', () => {
 
     await authServices.getMaritalStatus();
     const gendersRes = await authServices.getGenders();
-    expect(gendersRes.data.data).toHaveLength(1);
+    expect(gendersRes.data).toHaveLength(1);
+    expect(gendersRes.meta).toEqual({
+      current_page: 1,
+      per_page: 20,
+      total_items: 1,
+      total_pages: 1,
+      has_next_page: false,
+      has_previous_page: false,
+    });
     await authServices.getCountriesNationalities();
     await authServices.getPublicCountries();
     await authServices.getPublicGeographicDivisions({

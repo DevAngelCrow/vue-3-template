@@ -192,7 +192,7 @@ export function useGlobalStatus() {
       };
       const response = await catalogServices.getGlobalStatus(params);
       if (response.statusCode === 200) {
-        return response.data;
+        return response;
       }
       return null;
     },
@@ -203,7 +203,7 @@ export function useGlobalStatus() {
     () => queryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },
@@ -221,7 +221,7 @@ export function useGlobalStatus() {
         status: true,
       });
       if (response.statusCode === 200) {
-        return response.data.data ?? [];
+        return response.data ?? [];
       }
       return [];
     },
@@ -335,7 +335,7 @@ export function useGlobalStatus() {
       status: true,
     });
     if (response.statusCode === 200) {
-      return response.data.data;
+      return response.data;
     }
     return [];
   };

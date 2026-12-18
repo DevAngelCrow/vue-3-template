@@ -137,7 +137,7 @@ export function useCategoryPermission() {
       };
       const response = await adminServices.getCategoryPermissions(params);
       if (response.statusCode === 200) {
-        return response.data;
+        return response;
       }
       return null;
     },
@@ -148,7 +148,7 @@ export function useCategoryPermission() {
     () => categoriesQueryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },

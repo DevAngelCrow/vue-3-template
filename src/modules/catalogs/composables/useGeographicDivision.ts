@@ -152,7 +152,7 @@ export function useGeographicDivision() {
     queryKey: computed(() => countriesKeys.list({ status: true })),
     queryFn: async () => {
       const response = await catalogServices.getAllCountries({ status: true });
-      return response.data.data ?? [];
+      return response.data ?? [];
     },
     staleTime: 1000 * 60 * 10,
   });
@@ -172,7 +172,7 @@ export function useGeographicDivision() {
         ...(params?.id_country ? { id_country: params.id_country } : {}),
       });
       if (response.statusCode === 200) {
-        divisionTypesList.value = response.data.data;
+        divisionTypesList.value = response.data;
       }
     } catch (error) {
       console.error(error);
@@ -187,7 +187,7 @@ export function useGeographicDivision() {
         ...(params?.id_country ? { id_country: params.id_country } : {}),
       });
       if (response.statusCode === 200) {
-        parentDivisionsList.value = response.data.data;
+        parentDivisionsList.value = response.data;
       }
     } catch (error) {
       console.error(error);
@@ -224,7 +224,7 @@ export function useGeographicDivision() {
         id_type: appliedFilter.id_type || undefined,
         id_parent: appliedFilter.id_parent || undefined,
       });
-      return response.data;
+      return response;
     },
     placeholderData: keepPreviousData,
   });
@@ -233,7 +233,7 @@ export function useGeographicDivision() {
     () => queryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },

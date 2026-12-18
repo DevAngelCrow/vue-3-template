@@ -161,7 +161,7 @@ export function usePermission() {
       };
       const response = await adminServices.getPermissions(params);
       if (response.statusCode === 200) {
-        return response.data;
+        return response;
       }
       return null;
     },
@@ -172,7 +172,7 @@ export function usePermission() {
     () => permissionsQueryResult.value,
     newData => {
       if (newData) {
-        pagination.total_items = newData.total_items ?? 0;
+        pagination.total_items = newData.meta.total_items ?? 0;
       }
     },
     { immediate: true },
@@ -189,7 +189,7 @@ export function usePermission() {
       queryFn: async () => {
         const response = await adminServices.getCategoryPermissions();
         if (response.statusCode === 200 && response.data) {
-          return response.data.data;
+          return response.data;
         }
         return [];
       },
