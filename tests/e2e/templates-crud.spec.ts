@@ -184,4 +184,181 @@ test.describe('Templates module CRUD & contract compliance', () => {
     expect(updateReq.body).not.toHaveProperty('id_category');
     expect(updateReq.body).toHaveProperty('html_content');
   });
+
+  test('saves versions via CodeMirror, inspects TemplateVersionsModal, rolls back, and restores default', async ({
+    page,
+  }) => {
+    test.skip(
+      isRealApiMode(),
+      'Deterministic template versions, rollback & restore-default mock test',
+    );
+
+    let currentTemplate: Omit<
+      (typeof SAMPLE_TEMPLATES)[number],
+      'html_content'
+    > & {
+      html_content: string | null;
+    } = { ...SAMPLE_TEMPLATES[1] };
+    const versions: Array<{
+      id: string;
+      id_template: string;
+      version_number: number;
+      subject: string | null;
+      html_content: string;
+      design_json: unknown;
+      change_note: string | null;
+      created_by: string | null;
+      created_at: string;
+    }> = [];
+
+    const { requests } = await setupAuthenticatedSession(page, {
+      menus: MENUS_WITH_TEMPLATES,
+      handlers: {
+        'admin.templateCategories.list': () => ({
+          body: buildSuccessEnvelope(SAMPLE_CATEGORIES),
+        }),
+        'admin.templates.get': () => ({
+          body: buildSuccessEnvelope(currentTemplate),
+        }),
+        'admin.templates.update': req => {
+          const payload = req.body as Record<string, unknown>;
+          const nextVersion = currentTemplate.current_version + 1;
+          const html = String(
+            payload['html_content'] ?? currentTemplate.default_html,
+          );
+          const note =
+            typeof payload['change_note'] === 'string'
+              ? payload['change_note']
+              : null;
+          versions.unshift({
+            id: `ver-${nextVersion}`,
+            id_template: currentTemplate.id,
+            version_number: nextVersion,
+            subject: null,
+            html_content: html,
+            design_json: null,
+            change_note: note,
+            created_by: 'admin@example.com',
+            created_at: `2026-12-10T10:0${nextVersion}:00.000Z`,
+          });
+          currentTemplate = {
+            ...currentTemplate,
+            html_content: html,
+            is_customized: true,
+            current_version: nextVersion,
+          };
+          return { body: buildSuccessEnvelope(currentTemplate) };
+        },
+        'admin.templates.versions': req => {
+          const pageNum = Number(req.query['page'] || 1);
+          const perPage = Number(req.query['per_page'] || 5);
+          const start = (pageNum - 1) * perPage;
+          return {
+            body: buildPaginatedEnvelope(
+              versions.slice(start, start + perPage),
+              {
+                page: pageNum,
+                per_page: perPage,
+                total_items: versions.length,
+              },
+            ),
+          };
+        },
+        'admin.templates.rollback': req => {
+          const targetId = req.path.split('/').pop();
+          const target = versions.find(v => v.id === targetId);
+          const nextVersion = currentTemplate.current_version + 1;
+          currentTemplate = {
+            ...currentTemplate,
+            html_content: target?.html_content ?? currentTemplate.default_html,
+            is_customized: true,
+            current_version: nextVersion,
+          };
+          return { body: buildSuccessEnvelope(currentTemplate) };
+        },
+        'admin.templates.restoreDefault': () => {
+          currentTemplate = {
+            ...SAMPLE_TEMPLATES[1],
+            html_content: null,
+            is_customized: false,
+          };
+          return { body: buildSuccessEnvelope(currentTemplate) };
+        },
+      },
+    });
+
+    await page.goto('/admin/templates/maintenance/tpl-docs-1');
+    await expect(page.getByText('Código HTML (CodeMirror 6)')).toBeVisible();
+
+    const cmContent = page.locator('.cm-content');
+    await expect(cmContent).toBeVisible();
+
+    // Save v1
+    await cmContent.click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('\n<!-- mock-v1 -->');
+    await page.getByLabel('Nota de cambio de versión').fill('Versión mock 1');
+    await page.getByRole('button', { name: 'Guardar nueva versión' }).click();
+
+    await expect(page.getByText('Personalizada')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Restaurar default' }),
+    ).toBeVisible();
+
+    // Save v2
+    await cmContent.click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('\n<!-- mock-v2 -->');
+    await page.getByLabel('Nota de cambio de versión').fill('Versión mock 2');
+    await page.getByRole('button', { name: 'Guardar nueva versión' }).click();
+
+    await expect
+      .poll(
+        () =>
+          requests.filter(r => r.specId === 'admin.templates.update').length,
+      )
+      .toBe(2);
+
+    // Open TemplateVersionsModal and rollback to v1
+    await page.getByRole('button', { name: 'Versiones' }).click();
+    const versionsDialog = page
+      .getByRole('dialog')
+      .filter({ hasText: /Historial de versiones/i });
+    await expect(versionsDialog).toBeVisible();
+
+    const v1Row = versionsDialog.getByRole('row', { name: /Versión mock 1/ });
+    await expect(v1Row).toBeVisible();
+    await v1Row.locator('button:has(.pi-history)').click();
+
+    const rollbackConfirm = page
+      .getByRole('dialog')
+      .filter({ hasText: /Confirmar rollback de versión/i });
+    await expect(rollbackConfirm).toBeVisible();
+    await rollbackConfirm
+      .getByRole('button', { name: 'Restaurar versión' })
+      .click();
+
+    await expect
+      .poll(() => requests.some(r => r.specId === 'admin.templates.rollback'))
+      .toBe(true);
+    await expect(versionsDialog).toBeHidden();
+
+    // Restore system default via ConfirmDialog
+    await page.getByRole('button', { name: 'Restaurar default' }).click();
+    const confirmRestore = page
+      .getByRole('alertdialog')
+      .or(page.getByRole('dialog'))
+      .filter({ hasText: 'Restaurar plantilla default' });
+    await expect(confirmRestore).toBeVisible();
+    await confirmRestore
+      .getByRole('button', { name: 'Restaurar default' })
+      .click();
+
+    await expect
+      .poll(() =>
+        requests.some(r => r.specId === 'admin.templates.restoreDefault'),
+      )
+      .toBe(true);
+    await expect(page.getByText('Default sistema')).toBeVisible();
+  });
 });

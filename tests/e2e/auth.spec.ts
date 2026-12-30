@@ -9,6 +9,7 @@ import {
   buildAuthLoginPayload,
   createMockJwt,
   DEFAULT_ADMIN_MENUS,
+  setupAuthenticatedSession,
   TEST_USER_CREDENTIALS,
 } from './fixtures/auth.fixture';
 import { installContractMock, isRealApiMode } from './helpers/contract-mock';
@@ -169,5 +170,66 @@ test.describe('Authentication lifecycle & 401 refresh', () => {
 
     await expect(page).toHaveURL(/\/login/);
     expect(requests.some(r => r.specId === 'auth.logout')).toBe(true);
+  });
+
+  test('restores in-memory session across F5 reload via refresh-token and reloads menus', async ({
+    page,
+  }) => {
+    test.skip(isRealApiMode(), 'Deterministic F5 refresh-token mock test');
+
+    const { requests } = await setupAuthenticatedSession(page, {
+      menus: DEFAULT_ADMIN_MENUS,
+    });
+
+    await page.goto('/dashboard');
+    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(
+      page.getByText('Panel de Control & Operaciones'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('menuitem', { name: 'Administración' }),
+    ).toBeVisible();
+
+    const refreshBeforeReload = requests.filter(
+      r => r.specId === 'auth.refreshToken',
+    ).length;
+    const menusBeforeReload = requests.filter(
+      r => r.specId === 'security.menus',
+    ).length;
+
+    const refreshPromise = page.waitForResponse(
+      res =>
+        res.url().includes('/api/v1/auth/refresh-token') &&
+        res.request().method() === 'POST',
+    );
+    const menusPromise = page.waitForResponse(
+      res =>
+        res.url().includes('/api/v1/security/menus') &&
+        res.request().method() === 'GET',
+    );
+
+    await page.reload();
+
+    const [refreshRes, menusRes] = await Promise.all([
+      refreshPromise,
+      menusPromise,
+    ]);
+    expect(refreshRes.status()).toBe(200);
+    expect(menusRes.status()).toBe(200);
+
+    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(
+      page.getByText('Panel de Control & Operaciones'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('menuitem', { name: 'Administración' }),
+    ).toBeVisible();
+
+    expect(
+      requests.filter(r => r.specId === 'auth.refreshToken').length,
+    ).toBeGreaterThan(refreshBeforeReload);
+    expect(
+      requests.filter(r => r.specId === 'security.menus').length,
+    ).toBeGreaterThan(menusBeforeReload);
   });
 });
